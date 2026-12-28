@@ -158,11 +158,10 @@ class _VisitsScreenState extends State<VisitsScreen> {
                   onChanged: (_) => setState(() {}),
                 ),
               ),
-              SizedBox(
-                height: 48,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
                   children: <Widget>[
                     FilterChip(
                       avatar: Icon(

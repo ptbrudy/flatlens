@@ -116,7 +116,7 @@ void main() {
       );
       await page(
         '05_visor',
-        SolarVisorScreen(visit: current, onSave: app.upsertVisit),
+        SolarVisorScreen(visit: current, onSave: app.upsertVisit, compass: FakeCompass()),
         scroll: 620,
       );
       await page(

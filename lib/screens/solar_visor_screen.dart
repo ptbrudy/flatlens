@@ -19,7 +19,10 @@ class SolarVisorScreen extends StatefulWidget {
     super.key,
     required this.visit,
     required this.onSave,
+    this.compass,
   });
+
+  final CompassService? compass;
 
   final FlatVisit visit;
   final Future<void> Function(FlatVisit updated) onSave;
@@ -29,7 +32,7 @@ class SolarVisorScreen extends StatefulWidget {
 }
 
 class _SolarVisorScreenState extends State<SolarVisorScreen> {
-  final CompassService _compass = CompassService();
+  late final CompassService _compass = widget.compass ?? CompassService();
   StreamSubscription<CompassReading>? _sub;
 
   late List<FlatWindow> _windows;

@@ -31,7 +31,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Sunny Quiet Loft'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(FilterChip, 'Visited'));
+    final visited = find.widgetWithText(FilterChip, 'Visited');
+    await tester.ensureVisible(visited);
+    await tester.pumpAndSettle();
+    await tester.tap(visited);
     await tester.pumpAndSettle();
     expect(find.text('Sunny Quiet Loft'), findsOneWidget);
     expect(find.text('Balanced Park Apartment'), findsNothing);
@@ -115,7 +118,7 @@ void main() {
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull, reason: '$code tab $i');
         }
-        await tester.pageBack();
+        await tester.tap(find.byType(BackButton));
         await tester.pumpAndSettle();
       }
     });

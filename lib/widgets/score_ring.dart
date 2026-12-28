@@ -11,7 +11,6 @@ class ScoreRing extends StatelessWidget {
     this.provisional = false,
     this.size = 64,
     this.strokeWidth = 5.5,
-    this.caption,
   });
 
   /// Null when nothing has been measured.
@@ -21,7 +20,6 @@ class ScoreRing extends StatelessWidget {
   final bool provisional;
   final double size;
   final double strokeWidth;
-  final String? caption;
 
   @override
   Widget build(BuildContext context) {
@@ -45,33 +43,19 @@ class ScoreRing extends StatelessWidget {
               strokeWidth: strokeWidth,
               dashed: provisional,
             ),
-            child: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Text(
-                    score == null ? '—' : value.round().toString(),
-                    style: TextStyle(
-                      fontSize: size * 0.34,
-                      fontWeight: FontWeight.w800,
-                      height: 1.0,
-                      color: Theme.of(context).colorScheme.onSurface,
-                      fontFeatures: AppTheme.tabularFeatures,
-                    ),
+            // The ring has a fixed size, so large text shrinks to fit inside.
+            child: Padding(
+              padding: EdgeInsets.all(strokeWidth + size * 0.1),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  score == null ? '—' : value.round().toString(),
+                  style: AppTheme.metricStyle(
+                    context,
+                    fontSize: size * 0.36,
+                    fontWeight: FontWeight.w800,
                   ),
-                  if (caption != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 1),
-                      child: Text(
-                        caption!,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: FlatLensColors.mutedOf(context),
-                        ),
-                      ),
-                    ),
-                ],
+                ),
               ),
             ),
           ),

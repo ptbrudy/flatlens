@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flatlens/data/visit_repository.dart';
 import 'package:flatlens/models/visit.dart';
+import 'package:flatlens/services/compass_service.dart';
 import 'package:flatlens/services/reminder_service.dart';
 
 /// In-memory storage for widget tests, where real SQLite cannot run.
@@ -49,6 +50,12 @@ class FakeReminders implements ReminderService {
 
   @override
   Future<void> cancel(String visitId) async => scheduled.remove(visitId);
+}
+
+/// Phone without sensors.
+class FakeCompass extends CompassService {
+  @override
+  void start() {}
 }
 
 FlatVisit makeVisit(String id, {String title = 'Flat'}) {

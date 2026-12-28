@@ -40,8 +40,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get emptyTitle => 'Inspecione cada imóvel com precisão';
 
   @override
-  String get emptySubtitle =>
-      'Horas de sol, ruído real, custo mensal e fotos para caução — 100 % offline, sem conta.';
+  String get emptySubtitle => 'Horas de sol, ruído real, custo mensal e fotos para caução — 100 % offline, sem conta.';
 
   @override
   String get startFirstVisit => 'Iniciar primeira visita';
@@ -53,8 +52,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get deleteVisit => 'Eliminar visita';
 
   @override
-  String get deleteVisitConfirm =>
-      'Eliminar este imóvel e todas as fotos locais?';
+  String get deleteVisitConfirm => 'Eliminar este imóvel e todas as fotos locais?';
 
   @override
   String get cancel => 'Cancelar';
@@ -69,38 +67,31 @@ class AppLocalizationsPt extends AppLocalizations {
   String get done => 'Concluído';
 
   @override
-  String get edit => 'Editar';
-
-  @override
   String get shareExport => 'Partilhar e exportar';
 
   @override
   String get exportPdfTitle => 'Relatório de visita (PDF)';
 
   @override
-  String get exportPdfSubtitle =>
-      'Resumo completo com nota, sol, ruído, custos e fotos';
+  String get exportPdfSubtitle => 'Resumo completo com nota, sol, ruído, custos e fotos';
 
   @override
   String get exportDepositTitle => 'Registo de caução (PDF)';
 
   @override
-  String get exportDepositSubtitle =>
-      'Fotos de defeitos e contadores com data e hora';
+  String get exportDepositSubtitle => 'Fotos de defeitos e contadores com data e hora';
 
   @override
   String get exportPackageTitle => 'Partilhar pacote .flatlens';
 
   @override
-  String get exportPackageSubtitle =>
-      'Enviar dados e fotos offline para o seu par ou colega';
+  String get exportPackageSubtitle => 'Enviar dados e fotos offline para o seu par ou colega';
 
   @override
   String get importPackageTitle => 'Importar pacote .flatlens';
 
   @override
-  String get importPackageSubtitle =>
-      'Adicionar um imóvel partilhado de outro telemóvel';
+  String get importPackageSubtitle => 'Adicionar um imóvel partilhado de outro telemóvel';
 
   @override
   String get packageImported => 'Imóvel importado para as suas visitas';
@@ -109,11 +100,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get importError => 'Não foi possível importar este ficheiro';
 
   @override
-  String get noDefectsForHandover =>
-      'Ainda não há fotos de defeitos ou contadores.';
+  String get noDefectsForHandover => 'Ainda não há fotos de defeitos ou contadores.';
 
   @override
-  String get scoreLabel => 'NOTA';
+  String get scoreLabel => 'Nota';
 
   @override
   String get axisLight => 'Luz';
@@ -140,12 +130,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get instrumentPhotos => 'Fotos';
 
   @override
-  String get instrumentCost => 'Custo real';
-
-  @override
-  String get instrumentChecklist => 'Checklist';
-
-  @override
   String get notMeasured => 'Tocar para medir';
 
   @override
@@ -161,8 +145,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get solarVisorTitle => 'Visor solar';
 
   @override
-  String get solarHint =>
-      'Aponte para a janela ou rode o mostrador manualmente';
+  String get solarHint => 'Aponte o telemóvel para a janela ou rode o mostrador';
 
   @override
   String get followCompass => 'Bússola ativa';
@@ -171,8 +154,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get manualDial => 'Manual';
 
   @override
-  String get magneticWarning =>
-      'Interferência magnética detetada — rode o mostrador manualmente.';
+  String get magneticWarning => 'Interferência magnética detetada — rode o mostrador manualmente.';
 
   @override
   String get obstructionLabel => 'Vista exterior';
@@ -196,12 +178,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get gpsUnavailable => 'Localização indisponível — escolha uma cidade.';
 
   @override
-  String get southHemisphereBadge => 'Hemisfério sul (Norte = mais sol)';
-
-  @override
-  String get northHemisphereBadge => 'Hemisfério norte (Sul = mais sol)';
-
-  @override
   String get sunProfileMorning => 'Sol da manhã';
 
   @override
@@ -220,8 +196,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get noiseMeterTitle => 'Medidor de silêncio';
 
   @override
-  String get noiseDisclaimer =>
-      'Medição relativa para comparar visitas. Não substitui um sonómetro certificado.';
+  String get noiseDisclaimer => 'Medição relativa para comparar visitas. Não substitui um sonómetro certificado.';
 
   @override
   String get windowClosed => 'Janela fechada';
@@ -236,13 +211,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get stopMeasure => 'Parar';
 
   @override
-  String get measuring => 'A medir...';
-
-  @override
-  String get avgLabel => 'MÉDIA';
-
-  @override
-  String get peakLabel => 'PICO';
+  String get peakLabel => 'Pico';
 
   @override
   String get insulationLabel => 'Isolamento janela';
@@ -251,8 +220,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get manualDbOverride => 'Ajuste manual dB';
 
   @override
-  String get micPermissionDenied =>
-      'Microfone negado. Use o controlo manual ou ative nas definições.';
+  String get micPermissionDenied => 'Microfone negado. Use o controlo manual ou ative nas definições.';
 
   @override
   String get noiseQuiet => 'Muito calmo';
@@ -265,9 +233,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get noiseLoud => 'Barulhento';
-
-  @override
-  String get saveNoise => 'Guardar medições';
 
   @override
   String get photosTitle => 'Fotos etiquetadas';
@@ -303,12 +268,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tagView => 'Vista';
 
   @override
-  String get photoNoteHint =>
-      'Adicione nota (ex. humidade, risco na parede)...';
+  String get photoNoteHint => 'Adicione nota (ex. humidade, risco na parede)...';
 
   @override
-  String get noPhotosYet =>
-      'Tire fotos organizadas rapidamente durante a visita.';
+  String get noPhotosYet => 'Tire fotos organizadas rapidamente durante a visita.';
 
   @override
   String get defectsShort => 'defeitos';
@@ -386,7 +349,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get pricePerAreaLabel => 'Preço /';
 
   @override
-  String get checklistTitle => 'Checklist tátil';
+  String get checklistTitle => 'Checklist';
 
   @override
   String get ratingGood => 'Bom';
@@ -431,11 +394,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get checkNeighborhoodVibe => 'Ambiente da rua';
 
   @override
-  String get compareTitle => 'Comparador radar';
+  String get compareTitle => 'Comparar casas';
 
   @override
-  String get compareEmpty =>
-      'Adicione pelo menos 2 imóveis para comparar no gráfico radar.';
+  String get compareEmpty => 'Adicione pelo menos 2 imóveis para comparar no gráfico radar.';
 
   @override
   String get selectUpToThree => 'Escolha até 3 imóveis';
@@ -444,14 +406,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get prioritiesTitle => 'As suas prioridades';
 
   @override
-  String get prioritiesSubtitle =>
-      'Ajuste os controlos para recalcular o ranking';
+  String get prioritiesSubtitle => 'Mova um controlo e a classificação muda';
 
   @override
   String get comparisonTableTitle => 'Comparação direta';
 
   @override
-  String get winnerBadge => 'TOP';
+  String get winnerBadge => 'Melhor';
 
   @override
   String get settingsTitle => 'Definições';
@@ -469,10 +430,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get themeSystem => 'Sistema';
 
   @override
-  String get themeLight => 'Papel claro';
+  String get themeLight => 'Papel vegetal';
 
   @override
-  String get themeDark => 'Carbono escuro';
+  String get themeDark => 'Cianotipo';
 
   @override
   String get currencyLabel => 'Moeda';
@@ -490,9 +451,349 @@ class AppLocalizationsPt extends AppLocalizations {
   String get privacyBadgeTitle => '100 % Offline · Sem conta';
 
   @override
-  String get privacyBadgeSubtitle =>
-      'Visitas, medições de ruído, cálculos solares e fotos ficam apenas no seu dispositivo.';
+  String get privacyBadgeSubtitle => 'Visitas, medições de ruído, cálculos solares e fotos ficam apenas no seu dispositivo.';
 
   @override
   String get perMonthShort => '/mês';
+
+  @override
+  String get statusToVisit => 'Por visitar';
+
+  @override
+  String get statusVisited => 'Visitado';
+
+  @override
+  String get statusApplied => 'Candidatado';
+
+  @override
+  String get statusDiscarded => 'Descartado';
+
+  @override
+  String get statusLabel => 'Estado';
+
+  @override
+  String get filterFavorites => 'Favoritos';
+
+  @override
+  String get favoriteAdd => 'Adicionar aos favoritos';
+
+  @override
+  String get favoriteRemove => 'Remover dos favoritos';
+
+  @override
+  String get noResults => 'Nenhuma casa corresponde. Limpe a pesquisa ou os filtros.';
+
+  @override
+  String get clearFilters => 'Limpar filtros';
+
+  @override
+  String get appointmentTitle => 'Marcação';
+
+  @override
+  String get appointmentAdd => 'Definir data e hora';
+
+  @override
+  String get appointmentRemove => 'Remover marcação';
+
+  @override
+  String get nextVisitTitle => 'Próxima visita';
+
+  @override
+  String get reminderLabel => 'Lembrete';
+
+  @override
+  String get reminderNone => 'Nenhum';
+
+  @override
+  String get reminder30 => '30 min antes';
+
+  @override
+  String get reminder60 => '1 hora antes';
+
+  @override
+  String get reminder120 => '2 horas antes';
+
+  @override
+  String get reminderDay => '1 dia antes';
+
+  @override
+  String get reminderPast => 'A hora desse lembrete já passou, por isso não será avisado.';
+
+  @override
+  String get notificationsDenied => 'As notificações estão desativadas. Ative-as nas definições do telemóvel.';
+
+  @override
+  String notificationBody(String time) {
+    return 'A sua visita começa às $time.';
+  }
+
+  @override
+  String get sectionSummary => 'Resumo';
+
+  @override
+  String get sectionMeasure => 'Medir';
+
+  @override
+  String get sectionCosts => 'Custos';
+
+  @override
+  String get sectionNotes => 'Notas';
+
+  @override
+  String get guidedStart => 'Iniciar visita guiada';
+
+  @override
+  String get guidedTitle => 'Visita guiada';
+
+  @override
+  String guidedStep(String current, String total) {
+    return 'Passo $current de $total';
+  }
+
+  @override
+  String get guidedNext => 'Seguinte';
+
+  @override
+  String get guidedBack => 'Voltar';
+
+  @override
+  String get guidedFinish => 'Terminar visita';
+
+  @override
+  String get guidedDone => 'Visita terminada e marcada como visitada';
+
+  @override
+  String get guidedArrival => 'A rua e o prédio';
+
+  @override
+  String get guidedArrivalHint => 'Olhe à volta antes de entrar. Como seria voltar aqui à noite?';
+
+  @override
+  String get guidedCondition => 'Estado da casa';
+
+  @override
+  String get guidedConditionHint => 'Abra torneiras, mexa nas persianas, veja atrás dos móveis.';
+
+  @override
+  String get guidedLight => 'Sol pelas janelas';
+
+  @override
+  String get guidedLightHint => 'Fique em cada janela principal e aponte o telemóvel para fora.';
+
+  @override
+  String get guidedNoise => 'Ruído';
+
+  @override
+  String get guidedNoiseHint => 'Peça dez segundos de silêncio: uma vez com a janela fechada e outra aberta.';
+
+  @override
+  String get guidedPhotos => 'Fotos';
+
+  @override
+  String get guidedPhotosHint => 'Fotografe cada divisão, cada defeito e cada contador.';
+
+  @override
+  String get guidedQuestionsHint => 'Pergunte agora. Depois, por mensagem, é mais difícil obter respostas.';
+
+  @override
+  String get guidedVerdict => 'Primeira impressão';
+
+  @override
+  String get guidedVerdictHint => 'Anote-a antes de ver a seguinte.';
+
+  @override
+  String get questionsTitle => 'Perguntas para o senhorio';
+
+  @override
+  String get questionAdd => 'Adicionar pergunta';
+
+  @override
+  String get questionAnswerHint => 'Resposta';
+
+  @override
+  String get questionRemove => 'Remover pergunta';
+
+  @override
+  String get qIncluded => 'Que despesas estão incluídas na renda?';
+
+  @override
+  String get qDeposit => 'Qual é o valor da caução e quando é devolvida?';
+
+  @override
+  String get qDuration => 'Quanto dura o contrato e como posso sair antes?';
+
+  @override
+  String get qPriceUpdate => 'Como é atualizada a renda todos os anos?';
+
+  @override
+  String get qRegistration => 'Posso registar a minha morada aqui?';
+
+  @override
+  String get qRepairs => 'Quem paga as reparações e quanto demoram?';
+
+  @override
+  String get qNeighbors => 'Como são os vizinhos?';
+
+  @override
+  String get qWhyFree => 'Porque saíram os últimos inquilinos?';
+
+  @override
+  String get qPets => 'São permitidos animais?';
+
+  @override
+  String get qMoveIn => 'Quando poderia entrar?';
+
+  @override
+  String get prosTitle => 'O que me agrada';
+
+  @override
+  String get consTitle => 'O que me trava';
+
+  @override
+  String get addItemHint => 'Escreva e adicione';
+
+  @override
+  String get addLabel => 'Adicionar';
+
+  @override
+  String get removeLabel => 'Remover';
+
+  @override
+  String get checklistEdit => 'Editar checklist';
+
+  @override
+  String get checklistEditHint => 'Escolha o que verificar em cada casa. Os pontos ocultos não contam para a nota.';
+
+  @override
+  String get checklistAddHint => 'Novo ponto a verificar';
+
+  @override
+  String get windowAdd => 'Adicionar janela';
+
+  @override
+  String get windowRemove => 'Remover esta janela';
+
+  @override
+  String get windowName => 'Nome da janela';
+
+  @override
+  String windowDefaultName(String number) {
+    return 'Janela $number';
+  }
+
+  @override
+  String get homeSun => 'Sol direto em casa';
+
+  @override
+  String get sunNone => 'Sem sol direto';
+
+  @override
+  String get clockNote => 'Hora local, com horário de verão incluído. Os prédios vizinhos são uma estimativa.';
+
+  @override
+  String get slotLabel => 'Período do dia';
+
+  @override
+  String get slotMorning => 'Manhã';
+
+  @override
+  String get slotAfternoon => 'Tarde';
+
+  @override
+  String get slotEvening => 'Fim do dia';
+
+  @override
+  String get slotNight => 'Noite';
+
+  @override
+  String get slotWorstNote => 'Para a nota conta o período mais ruidoso.';
+
+  @override
+  String get clearReading => 'Apagar esta medição';
+
+  @override
+  String get backupTitle => 'Cópia de segurança';
+
+  @override
+  String get backupExport => 'Criar cópia';
+
+  @override
+  String get backupExportHint => 'Um ficheiro com todas as casas, fotos e definições. Guarde-o fora deste telemóvel.';
+
+  @override
+  String get backupRestore => 'Restaurar cópia';
+
+  @override
+  String get backupRestoreHint => 'Escolha um ficheiro .flatlensbackup';
+
+  @override
+  String backupConfirm(String count) {
+    return 'A cópia tem $count casas. «Adicionar» mantém o que tem agora. «Substituir» apaga-o primeiro.';
+  }
+
+  @override
+  String get backupReplace => 'Substituir';
+
+  @override
+  String get backupRestored => 'Cópia restaurada';
+
+  @override
+  String get storageError => 'Não foi possível guardar. Liberte espaço no telemóvel e tente de novo.';
+
+  @override
+  String get loadError => 'Não foi possível abrir as suas casas. Feche e reabra a app antes de adicionar algo.';
+
+  @override
+  String get exportError => 'Não foi possível criar o ficheiro. Tente de novo.';
+
+  @override
+  String get photoError => 'Não foi possível adicionar a foto. Verifique as permissões.';
+
+  @override
+  String get photoMissing => 'Ficheiro da foto indisponível';
+
+  @override
+  String get photoDeleteConfirm => 'Eliminar esta foto?';
+
+  @override
+  String get provisionalScore => 'Nota provisória';
+
+  @override
+  String measuredCount(String count) {
+    return '$count de 5 critérios medidos';
+  }
+
+  @override
+  String get noScoreYet => 'Ainda sem medições';
+
+  @override
+  String get setAsCover => 'Usar como capa';
+
+  @override
+  String get cardinalN => 'N';
+
+  @override
+  String get cardinalE => 'E';
+
+  @override
+  String get cardinalS => 'S';
+
+  @override
+  String get cardinalW => 'O';
+
+  @override
+  String get yearlyCost => 'Custo do primeiro ano';
+
+  @override
+  String overBudget(String amount) {
+    return '$amount acima do orçamento';
+  }
+
+  @override
+  String underBudget(String amount) {
+    return '$amount abaixo do orçamento';
+  }
+
+  @override
+  String get compareLimit => 'O máximo são três. Retire uma primeiro.';
 }

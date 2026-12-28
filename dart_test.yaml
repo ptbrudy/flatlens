@@ -1,0 +1,3 @@
+tags:
+  # Draws the main screens to PNG for review; see .github/workflows/ci.yml.
+  screenshots:

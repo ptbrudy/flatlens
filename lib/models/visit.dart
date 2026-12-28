@@ -66,6 +66,180 @@ const List<String> kChecklistKeys = <String>[
   'neighborhoodVibe',
 ];
 
+/// Built-in questions for the landlord. Labels live in the ARB files.
+const List<String> kQuestionKeys = <String>[
+  'included',
+  'deposit',
+  'duration',
+  'priceUpdate',
+  'registration',
+  'repairs',
+  'neighbors',
+  'whyFree',
+  'pets',
+  'moveIn',
+];
+
+enum VisitStatus {
+  toVisit,
+  visited,
+  applied,
+  discarded;
+
+  static VisitStatus fromName(String? value) {
+    return VisitStatus.values.firstWhere(
+      (e) => e.name == value,
+      orElse: () => VisitStatus.visited,
+    );
+  }
+}
+
+/// Part of the day a noise reading belongs to.
+enum DaySlot {
+  morning,
+  afternoon,
+  evening,
+  night;
+
+  static DaySlot fromName(String? value) {
+    return DaySlot.values.firstWhere(
+      (e) => e.name == value,
+      orElse: () => DaySlot.morning,
+    );
+  }
+
+  static DaySlot forHour(int hour) {
+    if (hour >= 7 && hour < 12) return DaySlot.morning;
+    if (hour >= 12 && hour < 17) return DaySlot.afternoon;
+    if (hour >= 17 && hour < 22) return DaySlot.evening;
+    return DaySlot.night;
+  }
+}
+
+/// One window (or balcony) of the flat and where it looks.
+class FlatWindow {
+  const FlatWindow({
+    required this.id,
+    required this.azimuth,
+    this.name = '',
+    this.obstruction = ObstructionLevel.street,
+  });
+
+  final String id;
+
+  /// Empty means "show the default numbered name".
+  final String name;
+  final double azimuth;
+  final ObstructionLevel obstruction;
+
+  FlatWindow copyWith({String? name, double? azimuth, ObstructionLevel? obstruction}) {
+    return FlatWindow(
+      id: id,
+      name: name ?? this.name,
+      azimuth: azimuth ?? this.azimuth,
+      obstruction: obstruction ?? this.obstruction,
+    );
+  }
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'id': id,
+        'name': name,
+        'azimuth': azimuth,
+        'obstruction': obstruction.name,
+      };
+
+  factory FlatWindow.fromJson(Map<String, dynamic> json) {
+    return FlatWindow(
+      id: (json['id'] as String?) ?? 'w1',
+      name: (json['name'] as String?) ?? '',
+      azimuth: (json['azimuth'] as num?)?.toDouble() ?? 180,
+      obstruction: ObstructionLevel.fromName(json['obstruction'] as String?),
+    );
+  }
+}
+
+/// Noise measured in one part of the day, with the window closed and open.
+class NoiseReading {
+  const NoiseReading({
+    required this.slot,
+    this.closedAvg,
+    this.closedPeak,
+    this.openAvg,
+    this.openPeak,
+  });
+
+  final DaySlot slot;
+  final double? closedAvg;
+  final double? closedPeak;
+  final double? openAvg;
+  final double? openPeak;
+
+  bool get isEmpty => closedAvg == null && openAvg == null;
+
+  double? get insulation =>
+      closedAvg == null || openAvg == null ? null : openAvg! - closedAvg!;
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'slot': slot.name,
+        'closedAvg': closedAvg,
+        'closedPeak': closedPeak,
+        'openAvg': openAvg,
+        'openPeak': openPeak,
+      };
+
+  factory NoiseReading.fromJson(Map<String, dynamic> json) {
+    return NoiseReading(
+      slot: DaySlot.fromName(json['slot'] as String?),
+      closedAvg: (json['closedAvg'] as num?)?.toDouble(),
+      closedPeak: (json['closedPeak'] as num?)?.toDouble(),
+      openAvg: (json['openAvg'] as num?)?.toDouble(),
+      openPeak: (json['openPeak'] as num?)?.toDouble(),
+    );
+  }
+}
+
+/// Answer to a question for the landlord. [text] is only set on questions the
+/// user wrote; built-in ones are translated from [key].
+class VisitQuestion {
+  const VisitQuestion({required this.key, this.text, this.answer = ''});
+
+  final String key;
+  final String? text;
+  final String answer;
+
+  bool get isCustom => text != null;
+  bool get isAnswered => answer.trim().isNotEmpty;
+
+  VisitQuestion copyWith({String? answer}) =>
+      VisitQuestion(key: key, text: text, answer: answer ?? this.answer);
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'key': key,
+        if (text != null) 'text': text,
+        'answer': answer,
+      };
+
+  factory VisitQuestion.fromJson(Map<String, dynamic> json) {
+    return VisitQuestion(
+      key: (json['key'] as String?) ?? '',
+      text: json['text'] as String?,
+      answer: (json['answer'] as String?) ?? '',
+    );
+  }
+}
+
+/// Reads a JSON list of objects, skipping anything malformed.
+List<T> decodeJsonList<T>(Object? raw, T Function(Map<String, dynamic>) build) {
+  if (raw is! List) return <T>[];
+  return raw
+      .whereType<Map>()
+      .map((m) => build(m.map((k, v) => MapEntry(k.toString(), v))))
+      .toList();
+}
+
+List<String> decodeStringList(Object? raw) =>
+    raw is List ? raw.map((e) => e.toString()).toList() : <String>[];
+
 class VisitPhoto {
   const VisitPhoto({
     required this.id,
@@ -133,12 +307,14 @@ class FlatVisit {
     this.listingUrl = '',
     required this.createdAt,
     required this.updatedAt,
+    this.status = VisitStatus.toVisit,
+    this.isFavorite = false,
     this.areaSqm = 0,
-    this.rooms = 2,
-    this.floor = 1,
+    this.rooms = 0,
+    this.floor,
     this.hasElevator = false,
-    this.commuteMinutes = 25,
-    this.locationRating = 3,
+    this.commuteMinutes = 0,
+    this.locationRating = 0,
     this.notes = '',
     this.advertisedRent = 0,
     this.communityFees = 0,
@@ -148,13 +324,15 @@ class FlatVisit {
     this.otherInitialCosts = 0,
     this.latitude = 40.4168,
     this.longitude = -3.7038,
-    this.facadeAzimuth,
-    this.obstruction = ObstructionLevel.street,
-    this.closedWindowAvgDb,
-    this.closedWindowPeakDb,
-    this.openWindowAvgDb,
-    this.openWindowPeakDb,
+    this.windows = const <FlatWindow>[],
+    this.noise = const <NoiseReading>[],
     this.checklist = const <String, CheckRating>{},
+    this.questions = const <VisitQuestion>[],
+    this.pros = const <String>[],
+    this.cons = const <String>[],
+    this.appointmentAt,
+    this.reminderMinutes,
+    this.coverPhotoId,
     this.photos = const <VisitPhoto>[],
   });
 
@@ -165,36 +343,37 @@ class FlatVisit {
   final String listingUrl;
   final DateTime createdAt;
   final DateTime updatedAt;
+  final VisitStatus status;
+  final bool isFavorite;
   final double areaSqm;
+  /// 0 = not filled in.
   final int rooms;
-  final int floor;
+  /// null = not filled in; 0 = ground floor.
+  final int? floor;
   final bool hasElevator;
+  /// 0 = not filled in.
   final int commuteMinutes;
+  /// 1..5, 0 = not rated.
   final int locationRating;
   final String notes;
-
-  // Financials
   final double advertisedRent;
   final double communityFees;
   final double utilitiesEstimate;
   final double depositMonths;
   final double agencyFee;
   final double otherInitialCosts;
-
-  // Solar
   final double latitude;
   final double longitude;
-  final double? facadeAzimuth;
-  final ObstructionLevel obstruction;
-
-  // Noise
-  final double? closedWindowAvgDb;
-  final double? closedWindowPeakDb;
-  final double? openWindowAvgDb;
-  final double? openWindowPeakDb;
-
-  // Checklist & media
+  final List<FlatWindow> windows;
+  final List<NoiseReading> noise;
   final Map<String, CheckRating> checklist;
+  final List<VisitQuestion> questions;
+  final List<String> pros;
+  final List<String> cons;
+  final DateTime? appointmentAt;
+  /// Minutes before [appointmentAt]; null = no reminder.
+  final int? reminderMinutes;
+  final String? coverPhotoId;
   final List<VisitPhoto> photos;
 
   double get realMonthlyCost => advertisedRent + communityFees + utilitiesEstimate;
@@ -202,19 +381,81 @@ class FlatVisit {
   double get moveInCashNeeded =>
       advertisedRent + (advertisedRent * depositMonths) + agencyFee + otherInitialCosts;
 
-  double? get pricePerSqm => areaSqm > 0 ? realMonthlyCost / areaSqm : null;
+  /// Twelve months of real cost plus what is paid once and not returned.
+  double get firstYearCost => realMonthlyCost * 12 + agencyFee + otherInitialCosts;
 
-  double? get insulationDeltaDb {
-    if (openWindowAvgDb == null || closedWindowAvgDb == null) return null;
-    return openWindowAvgDb! - closedWindowAvgDb!;
+  double? get pricePerSqm => areaSqm > 0 && realMonthlyCost > 0 ? realMonthlyCost / areaSqm : null;
+
+  bool get hasSolar => windows.isNotEmpty;
+
+  /// Loudest reading of the day: that is the one people have to live with.
+  double? get closedWindowAvgDb => _maxOf((r) => r.closedAvg);
+  double? get closedWindowPeakDb => _maxOf((r) => r.closedPeak);
+  double? get openWindowAvgDb => _maxOf((r) => r.openAvg);
+  double? get openWindowPeakDb => _maxOf((r) => r.openPeak);
+
+  double? _maxOf(double? Function(NoiseReading) pick) {
+    double? best;
+    for (final reading in noise) {
+      final value = pick(reading);
+      if (value != null && (best == null || value > best)) best = value;
+    }
+    return best;
   }
+
+  /// Average over the parts of the day measured both ways.
+  double? get insulationDeltaDb {
+    final deltas = noise.map((r) => r.insulation).whereType<double>().toList();
+    if (deltas.isEmpty) return null;
+    return deltas.reduce((a, b) => a + b) / deltas.length;
+  }
+
+  NoiseReading readingFor(DaySlot slot) => noise.firstWhere(
+        (r) => r.slot == slot,
+        orElse: () => NoiseReading(slot: slot),
+      );
 
   int get defectCount => photos.where((p) => p.tag == PhotoTag.defect).length;
 
-  int get ratedChecklistCount =>
-      checklist.values.where((r) => r != CheckRating.unknown).length;
+  VisitPhoto? get coverPhoto {
+    if (photos.isEmpty) return null;
+    for (final p in photos) {
+      if (p.id == coverPhotoId) return p;
+    }
+    for (final p in photos) {
+      if (p.tag != PhotoTag.defect && p.tag != PhotoTag.utility) return p;
+    }
+    return null;
+  }
 
   CheckRating ratingFor(String key) => checklist[key] ?? CheckRating.unknown;
+
+  /// Built-in questions first (answered or not), then the user's own.
+  List<VisitQuestion> get allQuestions {
+    final byKey = <String, VisitQuestion>{for (final q in questions) q.key: q};
+    return <VisitQuestion>[
+      for (final key in kQuestionKeys) byKey[key] ?? VisitQuestion(key: key),
+      ...questions.where((q) => q.isCustom),
+    ];
+  }
+
+  FlatVisit withQuestion(VisitQuestion question) {
+    final next = <VisitQuestion>[...questions];
+    final index = next.indexWhere((q) => q.key == question.key);
+    if (index >= 0) {
+      next[index] = question;
+    } else {
+      next.add(question);
+    }
+    return copyWith(questions: next);
+  }
+
+  FlatVisit withReading(NoiseReading reading) {
+    final next = noise.where((r) => r.slot != reading.slot).toList();
+    if (!reading.isEmpty) next.add(reading);
+    next.sort((a, b) => a.slot.index.compareTo(b.slot.index));
+    return copyWith(noise: next);
+  }
 
   FlatVisit copyWith({
     String? id,
@@ -224,6 +465,8 @@ class FlatVisit {
     String? listingUrl,
     DateTime? createdAt,
     DateTime? updatedAt,
+    VisitStatus? status,
+    bool? isFavorite,
     double? areaSqm,
     int? rooms,
     int? floor,
@@ -239,17 +482,19 @@ class FlatVisit {
     double? otherInitialCosts,
     double? latitude,
     double? longitude,
-    double? facadeAzimuth,
-    bool clearFacadeAzimuth = false,
-    ObstructionLevel? obstruction,
-    double? closedWindowAvgDb,
-    double? closedWindowPeakDb,
-    double? openWindowAvgDb,
-    double? openWindowPeakDb,
-    bool clearClosedNoise = false,
-    bool clearOpenNoise = false,
+    List<FlatWindow>? windows,
+    List<NoiseReading>? noise,
     Map<String, CheckRating>? checklist,
+    List<VisitQuestion>? questions,
+    List<String>? pros,
+    List<String>? cons,
+    DateTime? appointmentAt,
+    int? reminderMinutes,
+    String? coverPhotoId,
     List<VisitPhoto>? photos,
+    bool clearFloor = false,
+    bool clearAppointment = false,
+    bool clearReminder = false,
   }) {
     return FlatVisit(
       id: id ?? this.id,
@@ -259,9 +504,11 @@ class FlatVisit {
       listingUrl: listingUrl ?? this.listingUrl,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      status: status ?? this.status,
+      isFavorite: isFavorite ?? this.isFavorite,
       areaSqm: areaSqm ?? this.areaSqm,
       rooms: rooms ?? this.rooms,
-      floor: floor ?? this.floor,
+      floor: (clearFloor) ? null : (floor ?? this.floor),
       hasElevator: hasElevator ?? this.hasElevator,
       commuteMinutes: commuteMinutes ?? this.commuteMinutes,
       locationRating: locationRating ?? this.locationRating,
@@ -274,13 +521,15 @@ class FlatVisit {
       otherInitialCosts: otherInitialCosts ?? this.otherInitialCosts,
       latitude: latitude ?? this.latitude,
       longitude: longitude ?? this.longitude,
-      facadeAzimuth: clearFacadeAzimuth ? null : (facadeAzimuth ?? this.facadeAzimuth),
-      obstruction: obstruction ?? this.obstruction,
-      closedWindowAvgDb: clearClosedNoise ? null : (closedWindowAvgDb ?? this.closedWindowAvgDb),
-      closedWindowPeakDb: clearClosedNoise ? null : (closedWindowPeakDb ?? this.closedWindowPeakDb),
-      openWindowAvgDb: clearOpenNoise ? null : (openWindowAvgDb ?? this.openWindowAvgDb),
-      openWindowPeakDb: clearOpenNoise ? null : (openWindowPeakDb ?? this.openWindowPeakDb),
+      windows: windows ?? this.windows,
+      noise: noise ?? this.noise,
       checklist: checklist ?? this.checklist,
+      questions: questions ?? this.questions,
+      pros: pros ?? this.pros,
+      cons: cons ?? this.cons,
+      appointmentAt: (clearAppointment) ? null : (appointmentAt ?? this.appointmentAt),
+      reminderMinutes: (clearAppointment || clearReminder) ? null : (reminderMinutes ?? this.reminderMinutes),
+      coverPhotoId: coverPhotoId ?? this.coverPhotoId,
       photos: photos ?? this.photos,
     );
   }
@@ -294,6 +543,8 @@ class FlatVisit {
       'listingUrl': listingUrl,
       'createdAt': createdAt.toIso8601String(),
       'updatedAt': updatedAt.toIso8601String(),
+      'status': status.name,
+      'isFavorite': isFavorite,
       'areaSqm': areaSqm,
       'rooms': rooms,
       'floor': floor,
@@ -309,13 +560,15 @@ class FlatVisit {
       'otherInitialCosts': otherInitialCosts,
       'latitude': latitude,
       'longitude': longitude,
-      'facadeAzimuth': facadeAzimuth,
-      'obstruction': obstruction.name,
-      'closedWindowAvgDb': closedWindowAvgDb,
-      'closedWindowPeakDb': closedWindowPeakDb,
-      'openWindowAvgDb': openWindowAvgDb,
-      'openWindowPeakDb': openWindowPeakDb,
+      'windows': windows.map((e) => e.toJson()).toList(),
+      'noise': noise.map((e) => e.toJson()).toList(),
       'checklist': checklist.map((k, v) => MapEntry(k, v.name)),
+      'questions': questions.map((e) => e.toJson()).toList(),
+      'pros': pros,
+      'cons': cons,
+      'appointmentAt': appointmentAt?.toIso8601String(),
+      'reminderMinutes': reminderMinutes,
+      'coverPhotoId': coverPhotoId,
       if (includePhotos) 'photos': photos.map((p) => p.toJson()).toList(),
     };
   }
@@ -325,27 +578,31 @@ class FlatVisit {
     List<VisitPhoto>? photosOverride,
     String? idOverride,
   }) {
+    final visitId = idOverride ?? (json['id'] as String);
+
     final rawChecklist = json['checklist'];
     final checklistMap = <String, CheckRating>{};
     if (rawChecklist is Map) {
       rawChecklist.forEach((k, v) {
-        if (k is String) {
-          checklistMap[k] = CheckRating.fromName(v?.toString());
-        }
+        if (k is String) checklistMap[k] = CheckRating.fromName(v?.toString());
       });
     }
-    final visitId = idOverride ?? (json['id'] as String);
-    final rawPhotos = json['photos'];
+
     final photoList = photosOverride ??
-        (rawPhotos is List
-            ? rawPhotos
-                .whereType<Map>()
-                .map((m) => VisitPhoto.fromJson(
-                      m.map((k, v) => MapEntry(k.toString(), v)),
-                      visitIdOverride: visitId,
-                    ))
-                .toList()
-            : <VisitPhoto>[]);
+        decodeJsonList(json['photos'], (m) => VisitPhoto.fromJson(m, visitIdOverride: visitId));
+
+    // Files written by FlatLens 1.x hold a single window and a single reading.
+    final windows = json.containsKey('windows')
+        ? decodeJsonList(json['windows'], FlatWindow.fromJson)
+        : legacyWindows(json['facadeAzimuth'] as num?, json['obstruction'] as String?);
+    final noise = json.containsKey('noise')
+        ? decodeJsonList(json['noise'], NoiseReading.fromJson)
+        : legacyNoise(
+            json['closedWindowAvgDb'] as num?,
+            json['closedWindowPeakDb'] as num?,
+            json['openWindowAvgDb'] as num?,
+            json['openWindowPeakDb'] as num?,
+          );
 
     return FlatVisit(
       id: visitId,
@@ -355,12 +612,14 @@ class FlatVisit {
       listingUrl: (json['listingUrl'] as String?) ?? '',
       createdAt: DateTime.tryParse((json['createdAt'] as String?) ?? '') ?? DateTime.now(),
       updatedAt: DateTime.tryParse((json['updatedAt'] as String?) ?? '') ?? DateTime.now(),
+      status: VisitStatus.fromName(json['status'] as String?),
+      isFavorite: (json['isFavorite'] as bool?) ?? false,
       areaSqm: (json['areaSqm'] as num?)?.toDouble() ?? 0,
-      rooms: (json['rooms'] as num?)?.toInt() ?? 2,
-      floor: (json['floor'] as num?)?.toInt() ?? 1,
+      rooms: (json['rooms'] as num?)?.toInt() ?? 0,
+      floor: (json['floor'] as num?)?.toInt(),
       hasElevator: (json['hasElevator'] as bool?) ?? false,
-      commuteMinutes: (json['commuteMinutes'] as num?)?.toInt() ?? 25,
-      locationRating: (json['locationRating'] as num?)?.toInt() ?? 3,
+      commuteMinutes: (json['commuteMinutes'] as num?)?.toInt() ?? 0,
+      locationRating: (json['locationRating'] as num?)?.toInt() ?? 0,
       notes: (json['notes'] as String?) ?? '',
       advertisedRent: (json['advertisedRent'] as num?)?.toDouble() ?? 0,
       communityFees: (json['communityFees'] as num?)?.toDouble() ?? 0,
@@ -370,14 +629,42 @@ class FlatVisit {
       otherInitialCosts: (json['otherInitialCosts'] as num?)?.toDouble() ?? 0,
       latitude: (json['latitude'] as num?)?.toDouble() ?? 40.4168,
       longitude: (json['longitude'] as num?)?.toDouble() ?? -3.7038,
-      facadeAzimuth: (json['facadeAzimuth'] as num?)?.toDouble(),
-      obstruction: ObstructionLevel.fromName(json['obstruction'] as String?),
-      closedWindowAvgDb: (json['closedWindowAvgDb'] as num?)?.toDouble(),
-      closedWindowPeakDb: (json['closedWindowPeakDb'] as num?)?.toDouble(),
-      openWindowAvgDb: (json['openWindowAvgDb'] as num?)?.toDouble(),
-      openWindowPeakDb: (json['openWindowPeakDb'] as num?)?.toDouble(),
+      windows: windows,
+      noise: noise,
       checklist: checklistMap,
+      questions: decodeJsonList(json['questions'], VisitQuestion.fromJson),
+      pros: decodeStringList(json['pros']),
+      cons: decodeStringList(json['cons']),
+      appointmentAt: DateTime.tryParse((json['appointmentAt'] as String?) ?? ''),
+      reminderMinutes: (json['reminderMinutes'] as num?)?.toInt(),
+      coverPhotoId: json['coverPhotoId'] as String?,
       photos: photoList,
     );
+  }
+
+  static List<FlatWindow> legacyWindows(num? azimuth, String? obstruction) => azimuth == null
+      ? <FlatWindow>[]
+      : <FlatWindow>[
+          FlatWindow(
+            id: 'w1',
+            azimuth: azimuth.toDouble(),
+            obstruction: ObstructionLevel.fromName(obstruction),
+          ),
+        ];
+
+  static List<NoiseReading> legacyNoise(
+    num? closedAvg,
+    num? closedPeak,
+    num? openAvg,
+    num? openPeak,
+  ) {
+    final reading = NoiseReading(
+      slot: DaySlot.morning,
+      closedAvg: closedAvg?.toDouble(),
+      closedPeak: closedPeak?.toDouble(),
+      openAvg: openAvg?.toDouble(),
+      openPeak: openPeak?.toDouble(),
+    );
+    return reading.isEmpty ? <NoiseReading>[] : <NoiseReading>[reading];
   }
 }

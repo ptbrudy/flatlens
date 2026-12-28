@@ -10,11 +10,19 @@ class SolarDial extends StatelessWidget {
     super.key,
     required this.analysis,
     required this.onAzimuthDragged,
+    required this.directionLabel,
+    this.otherFacades = const <double>[],
     this.size = 280,
   });
 
   final SolarAnalysis analysis;
   final ValueChanged<double> onAzimuthDragged;
+
+  /// Translates N, NE, E...
+  final String Function(String direction) directionLabel;
+
+  /// Remaining windows of the flat, drawn faintly for reference.
+  final List<double> otherFacades;
   final double size;
 
   void _handleTouch(Offset localPosition, Size boxSize) {
@@ -28,13 +36,14 @@ class SolarDial extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final amber = FlatLensColors.amberOf(context);
-    final teal = FlatLensColors.tealOf(context);
-    final border = FlatLensColors.borderOf(context);
+    final amber = FlatLensColors.sunOf(context);
+    final teal = FlatLensColors.primaryOf(context);
+    final border = FlatLensColors.lineOf(context);
     final ink = Theme.of(context).colorScheme.onSurface;
     final muted = FlatLensColors.mutedOf(context);
 
     return GestureDetector(
+      onTapDown: (d) => _handleTouch(d.localPosition, Size(size, size)),
       onPanStart: (d) => _handleTouch(d.localPosition, Size(size, size)),
       onPanUpdate: (d) => _handleTouch(d.localPosition, Size(size, size)),
       child: SizedBox(
@@ -48,6 +57,9 @@ class SolarDial extends StatelessWidget {
             border: border,
             ink: ink,
             muted: muted,
+            sheet: FlatLensColors.sheetOf(context),
+            directionLabel: directionLabel,
+            otherFacades: otherFacades,
           ),
         ),
       ),
@@ -63,8 +75,14 @@ class _SolarDialPainter extends CustomPainter {
     required this.border,
     required this.ink,
     required this.muted,
+    required this.sheet,
+    required this.directionLabel,
+    required this.otherFacades,
   });
 
+  final Color sheet;
+  final String Function(String direction) directionLabel;
+  final List<double> otherFacades;
   final SolarAnalysis analysis;
   final Color amber;
   final Color teal;
@@ -114,11 +132,12 @@ class _SolarDialPainter extends CustomPainter {
       );
       final tp = TextPainter(
         text: TextSpan(
-          text: item.$2,
+          text: directionLabel(item.$2),
           style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w800,
-            color: item.$2 == (analysis.isSouthernHemisphere ? 'N' : 'S') ? amber : muted,
+            fontFamily: AppTheme.fontFamily,
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+            color: item.$2 == (analysis.isSouthernHemisphere ? 'N' : 'S') ? ink : muted,
           ),
         ),
         textDirection: TextDirection.ltr,
@@ -130,7 +149,7 @@ class _SolarDialPainter extends CustomPainter {
     final coneStart = _azToCanvasRad(analysis.facadeAzimuth - SolarEngine.windowHalfAcceptanceAngle);
     final coneSweep = SolarEngine.windowHalfAcceptanceAngle * 2 * math.pi / 180.0;
     final conePaint = Paint()
-      ..color = amber.withValues(alpha: 0.13)
+      ..color = amber.withValues(alpha: 0.22)
       ..style = PaintingStyle.fill;
     canvas.drawArc(
       Rect.fromCircle(center: center, radius: outerRadius),
@@ -141,9 +160,25 @@ class _SolarDialPainter extends CustomPainter {
     );
 
     // Draw summer solar arc segments
-    _drawArcPoints(canvas, center, summerRadius, analysis.summerArc, amber, 5.5);
+    _drawArcPoints(canvas, center, summerRadius, analysis.summer.arc, amber, 5.5);
     // Draw winter solar arc segments
-    _drawArcPoints(canvas, center, winterRadius, analysis.winterArc, teal, 5.0);
+    _drawArcPoints(canvas, center, winterRadius, analysis.winter.arc, teal, 5.0);
+
+    for (final azimuth in otherFacades) {
+      final rad = _azToCanvasRad(azimuth);
+      final end = Offset(
+        center.dx + math.cos(rad) * (outerRadius - 2),
+        center.dy + math.sin(rad) * (outerRadius - 2),
+      );
+      canvas.drawLine(
+        center,
+        end,
+        Paint()
+          ..color = muted.withValues(alpha: 0.6)
+          ..strokeWidth = 1.4,
+      );
+      canvas.drawCircle(end, 4, Paint()..color = muted);
+    }
 
     // Facade needle
     final facadeRad = _azToCanvasRad(analysis.facadeAzimuth);
@@ -164,11 +199,16 @@ class _SolarDialPainter extends CustomPainter {
 
     // Center hub readout
     canvas.drawCircle(center, 34, Paint()..color = border.withValues(alpha: 0.35));
-    canvas.drawCircle(center, 33, Paint()..color = (ink.computeLuminance() > 0.5 ? FlatLensColors.darkCard : FlatLensColors.lightCard));
+    canvas.drawCircle(center, 33, Paint()..color = sheet);
     final dirTp = TextPainter(
       text: TextSpan(
-        text: analysis.cardinalDirection,
-        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: ink),
+        text: directionLabel(analysis.cardinalDirection),
+        style: TextStyle(
+          fontFamily: AppTheme.fontFamily,
+          fontSize: 19,
+          fontWeight: FontWeight.w800,
+          color: ink,
+        ),
       ),
       textDirection: TextDirection.ltr,
     )..layout();
@@ -178,7 +218,8 @@ class _SolarDialPainter extends CustomPainter {
       text: TextSpan(
         text: '${analysis.facadeAzimuth.round()}°',
         style: TextStyle(
-          fontSize: 11,
+          fontFamily: AppTheme.fontFamily,
+          fontSize: 13,
           fontWeight: FontWeight.w600,
           color: muted,
           fontFeatures: AppTheme.tabularFeatures,
@@ -225,6 +266,7 @@ class _SolarDialPainter extends CustomPainter {
     return oldDelegate.analysis.facadeAzimuth != analysis.facadeAzimuth ||
         oldDelegate.analysis.obstruction != analysis.obstruction ||
         oldDelegate.analysis.latitude != analysis.latitude ||
+        oldDelegate.otherFacades != otherFacades ||
         oldDelegate.amber != amber;
   }
 }

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'visit.dart';
+
 class ScoreWeights {
   const ScoreWeights({
     this.light = 3.0,
@@ -52,6 +54,33 @@ class ScoreWeights {
   }
 }
 
+/// One point of the checklist. [label] is only set on points the user added;
+/// built-in ones are translated from [key].
+class ChecklistItem {
+  const ChecklistItem({required this.key, this.label, this.visible = true});
+
+  final String key;
+  final String? label;
+  final bool visible;
+
+  bool get isCustom => label != null;
+
+  ChecklistItem copyWith({bool? visible}) =>
+      ChecklistItem(key: key, label: label, visible: visible ?? this.visible);
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'key': key,
+        if (label != null) 'label': label,
+        'visible': visible,
+      };
+
+  factory ChecklistItem.fromJson(Map<String, dynamic> json) => ChecklistItem(
+        key: (json['key'] as String?) ?? '',
+        label: json['label'] as String?,
+        visible: (json['visible'] as bool?) ?? true,
+      );
+}
+
 class AppSettings {
   const AppSettings({
     this.localeCode,
@@ -61,6 +90,7 @@ class AppSettings {
     this.monthlyBudget = 1200,
     this.micCalibrationOffsetDb = 0,
     this.weights = const ScoreWeights(),
+    this.checklist = const <ChecklistItem>[],
   });
 
   /// Null means follow system locale. Supported: en, es, fr, de, it, pt.
@@ -71,6 +101,19 @@ class AppSettings {
   final double monthlyBudget;
   final double micCalibrationOffsetDb;
   final ScoreWeights weights;
+
+  /// Only what the user changed: hidden built-in points and their own ones.
+  final List<ChecklistItem> checklist;
+
+  List<ChecklistItem> get allChecklist {
+    final byKey = <String, ChecklistItem>{for (final i in checklist) i.key: i};
+    return <ChecklistItem>[
+      for (final key in kChecklistKeys) byKey[key] ?? ChecklistItem(key: key),
+      ...checklist.where((i) => i.isCustom),
+    ];
+  }
+
+  List<ChecklistItem> get visibleChecklist => allChecklist.where((i) => i.visible).toList();
 
   Locale? get locale => localeCode == null ? null : Locale(localeCode!);
 
@@ -86,7 +129,7 @@ class AppSettings {
       '${displayArea(areaSqm).toStringAsFixed(decimals)} $areaUnitLabel';
 
   String formatMoney(double amount, {int decimals = 0}) {
-    final rounded = decimals == 0 ? amount.round().toString() : amount.toStringAsFixed(decimals);
+    final rounded = amount.toStringAsFixed(decimals);
     if (currencySymbol == 'CHF') {
       return '$rounded CHF';
     }
@@ -105,6 +148,7 @@ class AppSettings {
     double? monthlyBudget,
     double? micCalibrationOffsetDb,
     ScoreWeights? weights,
+    List<ChecklistItem>? checklist,
   }) {
     return AppSettings(
       localeCode: clearLocale ? null : (localeCode ?? this.localeCode),
@@ -114,6 +158,37 @@ class AppSettings {
       monthlyBudget: monthlyBudget ?? this.monthlyBudget,
       micCalibrationOffsetDb: micCalibrationOffsetDb ?? this.micCalibrationOffsetDb,
       weights: weights ?? this.weights,
+      checklist: checklist ?? this.checklist,
+    );
+  }
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'localeCode': localeCode,
+        'themeMode': themeMode.name,
+        'currencySymbol': currencySymbol,
+        'useSqFt': useSqFt,
+        'monthlyBudget': monthlyBudget,
+        'micCalibrationOffsetDb': micCalibrationOffsetDb,
+        'weights': weights.toJson(),
+        'checklist': checklist.map((i) => i.toJson()).toList(),
+      };
+
+  factory AppSettings.fromJson(Map<String, dynamic> json) {
+    final rawWeights = json['weights'];
+    return AppSettings(
+      localeCode: json['localeCode'] as String?,
+      themeMode: ThemeMode.values.firstWhere(
+        (m) => m.name == json['themeMode'],
+        orElse: () => ThemeMode.system,
+      ),
+      currencySymbol: (json['currencySymbol'] as String?) ?? '€',
+      useSqFt: (json['useSqFt'] as bool?) ?? false,
+      monthlyBudget: (json['monthlyBudget'] as num?)?.toDouble() ?? 1200,
+      micCalibrationOffsetDb: (json['micCalibrationOffsetDb'] as num?)?.toDouble() ?? 0,
+      weights: rawWeights is Map<String, dynamic>
+          ? ScoreWeights.fromJson(rawWeights)
+          : const ScoreWeights(),
+      checklist: decodeJsonList(json['checklist'], ChecklistItem.fromJson),
     );
   }
 }

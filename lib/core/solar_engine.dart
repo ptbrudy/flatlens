@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import '../models/visit.dart';
+import 'solar_clock.dart';
 
 enum SunProfile {
   morning,
@@ -17,61 +18,72 @@ class SolarPoint {
     required this.hitsWindow,
   });
 
+  /// Local clock time.
   final int minutesFromMidnight;
   final double azimuthDegrees;
   final double elevationDegrees;
   final bool hitsWindow;
 }
 
+/// Stretch of the day with direct sun, in minutes of local clock time.
 class SunWindowRange {
-  const SunWindowRange({
-    required this.startMinutes,
-    required this.endMinutes,
-  });
+  const SunWindowRange({required this.startMinutes, required this.endMinutes});
 
   final int startMinutes;
   final int endMinutes;
 
-  String get formatted => '${_fmt(startMinutes)} – ${_fmt(endMinutes)}';
+  String get formatted => '${formatMinutes(startMinutes)} – ${formatMinutes(endMinutes)}';
 
-  static String _fmt(int totalMinutes) {
-    final clamped = totalMinutes.clamp(0, 1439);
-    final h = (clamped ~/ 60).toString().padLeft(2, '0');
-    final m = (clamped % 60).toString().padLeft(2, '0');
+  static String formatMinutes(int totalMinutes) {
+    final wrapped = totalMinutes % 1440;
+    final h = (wrapped ~/ 60).toString().padLeft(2, '0');
+    final m = (wrapped % 60).toString().padLeft(2, '0');
     return '$h:$m';
   }
 }
 
+/// Sun on one day of the year for one or more windows.
+class SolarDay {
+  const SolarDay({required this.arc, required this.hours, required this.ranges});
+
+  /// Sun above the horizon, in 5-minute steps.
+  final List<SolarPoint> arc;
+  final double hours;
+
+  /// A north window in summer gets two separate stretches: early and late.
+  final List<SunWindowRange> ranges;
+
+  int? get sunrise => arc.isEmpty ? null : arc.first.minutesFromMidnight;
+  int? get sunset => arc.isEmpty ? null : arc.last.minutesFromMidnight;
+  String? get formatted => ranges.isEmpty ? null : ranges.map((r) => r.formatted).join('\n');
+}
+
 class SolarAnalysis {
   const SolarAnalysis({
-    required this.summerHours,
-    required this.winterHours,
-    required this.todayHours,
-    required this.summerWindow,
-    required this.winterWindow,
-    required this.cardinalDirection,
+    required this.summer,
+    required this.winter,
+    required this.today,
     required this.sunProfile,
-    required this.summerArc,
-    required this.winterArc,
-    required this.todayArc,
-    required this.facadeAzimuth,
+    required this.facades,
     required this.latitude,
-    required this.obstruction,
   });
 
-  final double summerHours;
-  final double winterHours;
-  final double todayHours;
-  final SunWindowRange? summerWindow;
-  final SunWindowRange? winterWindow;
-  final String cardinalDirection;
+  final SolarDay summer;
+  final SolarDay winter;
+  final SolarDay today;
   final SunProfile sunProfile;
-  final List<SolarPoint> summerArc;
-  final List<SolarPoint> winterArc;
-  final List<SolarPoint> todayArc;
-  final double facadeAzimuth;
+  final List<double> facades;
   final double latitude;
-  final ObstructionLevel obstruction;
+
+  double get summerHours => summer.hours;
+  double get winterHours => winter.hours;
+  double get todayHours => today.hours;
+  double get facadeAzimuth => facades.first;
+  String get cardinalDirection => SolarEngine.cardinalFromDegrees(facadeAzimuth);
+
+  /// Each direction once, in window order.
+  List<String> get directions =>
+      facades.map(SolarEngine.cardinalFromDegrees).toSet().toList();
 
   bool get isSouthernHemisphere => latitude < 0;
 }
@@ -82,90 +94,88 @@ class CityPreset {
     required this.countryCode,
     required this.latitude,
     required this.longitude,
+    required this.timeZone,
   });
 
   final String name;
   final String countryCode;
   final double latitude;
   final double longitude;
+  final String timeZone;
 }
 
 const List<CityPreset> kCityPresets = <CityPreset>[
-  CityPreset(name: 'Madrid', countryCode: 'ES', latitude: 40.4168, longitude: -3.7038),
-  CityPreset(name: 'Barcelona', countryCode: 'ES', latitude: 41.3874, longitude: 2.1686),
-  CityPreset(name: 'London', countryCode: 'GB', latitude: 51.5072, longitude: -0.1276),
-  CityPreset(name: 'Paris', countryCode: 'FR', latitude: 48.8566, longitude: 2.3522),
-  CityPreset(name: 'Berlin', countryCode: 'DE', latitude: 52.5200, longitude: 13.4050),
-  CityPreset(name: 'Milan', countryCode: 'IT', latitude: 45.4642, longitude: 9.1900),
-  CityPreset(name: 'Rome', countryCode: 'IT', latitude: 41.9028, longitude: 12.4964),
-  CityPreset(name: 'Lisbon', countryCode: 'PT', latitude: 38.7223, longitude: -9.1393),
-  CityPreset(name: 'São Paulo', countryCode: 'BR', latitude: -23.5505, longitude: -46.6333),
-  CityPreset(name: 'Buenos Aires', countryCode: 'AR', latitude: -34.6037, longitude: -58.3816),
-  CityPreset(name: 'New York', countryCode: 'US', latitude: 40.7128, longitude: -74.0060),
-  CityPreset(name: 'Sydney', countryCode: 'AU', latitude: -33.8688, longitude: 151.2093),
+  CityPreset(name: 'Madrid', countryCode: 'ES', latitude: 40.4168, longitude: -3.7038, timeZone: 'Europe/Madrid'),
+  CityPreset(name: 'Barcelona', countryCode: 'ES', latitude: 41.3874, longitude: 2.1686, timeZone: 'Europe/Madrid'),
+  CityPreset(name: 'London', countryCode: 'GB', latitude: 51.5072, longitude: -0.1276, timeZone: 'Europe/London'),
+  CityPreset(name: 'Paris', countryCode: 'FR', latitude: 48.8566, longitude: 2.3522, timeZone: 'Europe/Paris'),
+  CityPreset(name: 'Berlin', countryCode: 'DE', latitude: 52.5200, longitude: 13.4050, timeZone: 'Europe/Berlin'),
+  CityPreset(name: 'Milan', countryCode: 'IT', latitude: 45.4642, longitude: 9.1900, timeZone: 'Europe/Rome'),
+  CityPreset(name: 'Rome', countryCode: 'IT', latitude: 41.9028, longitude: 12.4964, timeZone: 'Europe/Rome'),
+  CityPreset(name: 'Lisbon', countryCode: 'PT', latitude: 38.7223, longitude: -9.1393, timeZone: 'Europe/Lisbon'),
+  CityPreset(name: 'São Paulo', countryCode: 'BR', latitude: -23.5505, longitude: -46.6333, timeZone: 'America/Sao_Paulo'),
+  CityPreset(name: 'Buenos Aires', countryCode: 'AR', latitude: -34.6037, longitude: -58.3816, timeZone: 'America/Argentina/Buenos_Aires'),
+  CityPreset(name: 'New York', countryCode: 'US', latitude: 40.7128, longitude: -74.0060, timeZone: 'America/New_York'),
+  CityPreset(name: 'Sydney', countryCode: 'AU', latitude: -33.8688, longitude: 151.2093, timeZone: 'Australia/Sydney'),
 ];
 
 class SolarEngine {
   static const double windowHalfAcceptanceAngle = 75.0;
-  static const int sampleStepMinutes = 10;
+  static const int sampleStepMinutes = 5;
 
-  /// Computes a full solar analysis for a window facing [facadeAzimuth]
+  /// Sun reaching a window facing [facadeAzimuth]
   /// (0 = North, 90 = East, 180 = South, 270 = West).
   static SolarAnalysis analyze({
     required double latitude,
+    required double longitude,
     required double facadeAzimuth,
     required ObstructionLevel obstruction,
     DateTime? date,
   }) {
-    final normLat = latitude.clamp(-89.0, 89.0);
-    final normFacade = normalizeDegrees(facadeAzimuth);
+    return analyzeWindows(
+      latitude: latitude,
+      longitude: longitude,
+      windows: <FlatWindow>[
+        FlatWindow(id: '', azimuth: facadeAzimuth, obstruction: obstruction),
+      ],
+      date: date,
+    );
+  }
+
+  /// Sun entering anywhere in the flat; null until a window is measured.
+  static SolarAnalysis? forVisit(FlatVisit visit, {DateTime? date}) {
+    if (visit.windows.isEmpty) return null;
+    return analyzeWindows(
+      latitude: visit.latitude,
+      longitude: visit.longitude,
+      windows: visit.windows,
+      date: date,
+    );
+  }
+
+  static SolarAnalysis analyzeWindows({
+    required double latitude,
+    required double longitude,
+    required List<FlatWindow> windows,
+    DateTime? date,
+  }) {
+    final lat = latitude.clamp(-89.0, 89.0);
     final now = date ?? DateTime.now();
-    final dayOfYear = _dayOfYear(now);
+    final june = DateTime(now.year, 6, 21);
+    final december = DateTime(now.year, 12, 21);
+    final isSouth = lat < 0;
 
-    // Local meteorological/astronomical summer vs winter solstice day of year.
-    final isSouth = normLat < 0;
-    final summerDay = isSouth ? 355 : 172;
-    final winterDay = isSouth ? 172 : 355;
-
-    final summerArc = _sampleDay(
-      latitude: normLat,
-      dayOfYear: summerDay,
-      facadeAzimuth: normFacade,
-      obstruction: obstruction,
-    );
-    final winterArc = _sampleDay(
-      latitude: normLat,
-      dayOfYear: winterDay,
-      facadeAzimuth: normFacade,
-      obstruction: obstruction,
-    );
-    final todayArc = _sampleDay(
-      latitude: normLat,
-      dayOfYear: dayOfYear,
-      facadeAzimuth: normFacade,
-      obstruction: obstruction,
-    );
-
-    final summerHours = _hoursFromArc(summerArc);
-    final winterHours = _hoursFromArc(winterArc);
-    final todayHours = _hoursFromArc(todayArc);
-    final summerWindow = _windowRangeFromArc(summerArc);
-    final winterWindow = _windowRangeFromArc(winterArc);
+    SolarDay day(DateTime d) => _day(lat, longitude, windows, d);
+    final summer = day(isSouth ? december : june);
+    final winter = day(isSouth ? june : december);
 
     return SolarAnalysis(
-      summerHours: summerHours,
-      winterHours: winterHours,
-      todayHours: todayHours,
-      summerWindow: summerWindow,
-      winterWindow: winterWindow,
-      cardinalDirection: cardinalFromDegrees(normFacade),
-      sunProfile: _classifyProfile(summerArc, winterArc),
-      summerArc: summerArc,
-      winterArc: winterArc,
-      todayArc: todayArc,
-      facadeAzimuth: normFacade,
-      latitude: normLat,
-      obstruction: obstruction,
+      summer: summer,
+      winter: winter,
+      today: day(now),
+      sunProfile: _classifyProfile(summer, winter),
+      facades: windows.map((w) => normalizeDegrees(w.azimuth)).toList(),
+      latitude: lat,
     );
   }
 
@@ -215,72 +225,82 @@ class SolarEngine {
     return dirs[idx];
   }
 
-  static List<SolarPoint> _sampleDay({
-    required double latitude,
-    required int dayOfYear,
-    required double facadeAzimuth,
-    required ObstructionLevel obstruction,
-  }) {
-    final minElev = obstruction.horizonAngleDegrees;
-    final points = <SolarPoint>[];
+  static SolarDay _day(
+    double latitude,
+    double longitude,
+    List<FlatWindow> windows,
+    DateTime date,
+  ) {
+    final n = dayOfYear(date);
+    final offset = SolarClock.offsetMinutes(
+      latitude: latitude,
+      longitude: longitude,
+      date: date,
+    ).round();
+
+    final arc = <SolarPoint>[];
+    final ranges = <SunWindowRange>[];
+    int? start;
+    var last = 0;
+    var hits = 0;
+
     for (int m = 0; m < 1440; m += sampleStepMinutes) {
-      final pos = sunPosition(
-        latitudeDegrees: latitude,
-        dayOfYear: dayOfYear,
-        minutesFromMidnight: m,
-      );
-      if (pos.elevation <= 0) continue;
-      final hits = pos.elevation >= minElev &&
-          angularDistance(pos.azimuth, facadeAzimuth) <= windowHalfAcceptanceAngle;
-      points.add(
-        SolarPoint(
-          minutesFromMidnight: m,
-          azimuthDegrees: pos.azimuth,
-          elevationDegrees: pos.elevation,
-          hitsWindow: hits,
-        ),
-      );
+      final pos = sunPosition(latitudeDegrees: latitude, dayOfYear: n, minutesFromMidnight: m);
+      final up = pos.elevation > 0;
+      final hit = up &&
+          windows.any(
+            (w) =>
+                pos.elevation >= w.obstruction.horizonAngleDegrees &&
+                angularDistance(pos.azimuth, w.azimuth) <= windowHalfAcceptanceAngle,
+          );
+      final clock = m + offset;
+      if (up) {
+        arc.add(
+          SolarPoint(
+            minutesFromMidnight: clock,
+            azimuthDegrees: pos.azimuth,
+            elevationDegrees: pos.elevation,
+            hitsWindow: hit,
+          ),
+        );
+      }
+      if (hit) {
+        hits++;
+        start ??= clock;
+        last = clock;
+      } else if (start != null) {
+        ranges.add(SunWindowRange(startMinutes: start, endMinutes: last + sampleStepMinutes));
+        start = null;
+      }
     }
-    return points;
+    if (start != null) {
+      ranges.add(SunWindowRange(startMinutes: start, endMinutes: last + sampleStepMinutes));
+    }
+
+    return SolarDay(arc: arc, hours: hits * sampleStepMinutes / 60.0, ranges: ranges);
   }
 
-  static double _hoursFromArc(List<SolarPoint> arc) {
-    final hitCount = arc.where((p) => p.hitsWindow).length;
-    return (hitCount * sampleStepMinutes) / 60.0;
+  static SunProfile _classifyProfile(SolarDay summer, SolarDay winter) {
+    if (summer.hours < 1.5 && winter.hours < 1.0) return SunProfile.low;
+    if (summer.hours >= 6.0 && winter.hours >= 3.0) return SunProfile.allDay;
+
+    // Compare with solar noon, when the sun is highest, not with 12:00.
+    final day = summer.hours > 0 ? summer : winter;
+    final noon = day.arc.reduce((a, b) => a.elevationDegrees >= b.elevationDegrees ? a : b);
+    final lit = day.arc.where((p) => p.hitsWindow).map((p) => p.minutesFromMidnight).toList();
+    final middle = lit.reduce((a, b) => a + b) / lit.length;
+    return middle < noon.minutesFromMidnight + 30 ? SunProfile.morning : SunProfile.afternoon;
   }
 
-  static SunWindowRange? _windowRangeFromArc(List<SolarPoint> arc) {
-    final hits = arc.where((p) => p.hitsWindow).toList();
-    if (hits.isEmpty) return null;
-    return SunWindowRange(
-      startMinutes: hits.first.minutesFromMidnight,
-      endMinutes: hits.last.minutesFromMidnight + sampleStepMinutes,
-    );
+  /// Difference between sundial and clock through the year (-14 to +16 min).
+  static double equationOfTimeMinutes(int dayOfYear) {
+    final b = 2 * math.pi * (dayOfYear - 81) / 364;
+    return 9.87 * math.sin(2 * b) - 7.53 * math.cos(b) - 1.5 * math.sin(b);
   }
 
-  static SunProfile _classifyProfile(List<SolarPoint> summerArc, List<SolarPoint> winterArc) {
-    final summerHits = summerArc.where((p) => p.hitsWindow).toList();
-    final winterHits = winterArc.where((p) => p.hitsWindow).toList();
-    final combined = summerHits.isNotEmpty ? summerHits : winterHits;
-    if (summerHits.length * sampleStepMinutes < 90 && winterHits.length * sampleStepMinutes < 60) {
-      return SunProfile.low;
-    }
-    final avgMin = combined.map((p) => p.minutesFromMidnight).reduce((a, b) => a + b) /
-        combined.length;
-    final durationHours = (summerHits.length * sampleStepMinutes) / 60.0;
-    if (durationHours >= 6.0 && winterHits.length * sampleStepMinutes >= 180) {
-      return SunProfile.allDay;
-    }
-    if (avgMin < 12 * 60 + 30) {
-      return SunProfile.morning;
-    }
-    return SunProfile.afternoon;
-  }
-
-  static int _dayOfYear(DateTime date) {
-    final first = DateTime(date.year, 1, 1);
-    return date.difference(first).inDays + 1;
-  }
+  /// Computed in UTC so that a daylight-saving change never loses a day.
+  static int dayOfYear(DateTime date) =>
+      DateTime.utc(date.year, date.month, date.day).difference(DateTime.utc(date.year)).inDays + 1;
 
   static double _degToRad(double deg) => deg * math.pi / 180.0;
   static double _radToDeg(double rad) => rad * 180.0 / math.pi;

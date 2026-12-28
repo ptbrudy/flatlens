@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:geolocator/geolocator.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:uuid/uuid.dart';
 
 import '../core/l10n_helpers.dart';
 import '../core/solar_engine.dart';
@@ -9,7 +10,9 @@ import '../l10n/app_localizations.dart';
 import '../models/visit.dart';
 import '../services/compass_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/common.dart';
 import '../widgets/solar_arc_painter.dart';
+import '../widgets/sun_strip.dart';
 
 class SolarVisorScreen extends StatefulWidget {
   const SolarVisorScreen({
@@ -29,10 +32,10 @@ class _SolarVisorScreenState extends State<SolarVisorScreen> {
   final CompassService _compass = CompassService();
   StreamSubscription<CompassReading>? _sub;
 
-  late double _azimuth;
+  late List<FlatWindow> _windows;
+  int _selected = 0;
   late double _latitude;
   late double _longitude;
-  late ObstructionLevel _obstruction;
   bool _followCompass = false;
   bool _magneticWarning = false;
   bool _locating = false;
@@ -41,21 +44,40 @@ class _SolarVisorScreenState extends State<SolarVisorScreen> {
   @override
   void initState() {
     super.initState();
-    _azimuth = widget.visit.facadeAzimuth ?? 180.0;
+    _windows = widget.visit.windows.isEmpty
+        ? <FlatWindow>[_newWindow()]
+        : <FlatWindow>[...widget.visit.windows];
     _latitude = widget.visit.latitude;
     _longitude = widget.visit.longitude;
-    _obstruction = widget.visit.obstruction;
     _compass.start();
     _sub = _compass.readings.listen((reading) {
       if (!mounted) return;
       setState(() {
         _magneticWarning = reading.hasMagneticInterference;
         if (_followCompass) {
-          _azimuth = reading.azimuthDegrees;
+          _change(_window.copyWith(azimuth: reading.azimuthDegrees));
         }
       });
     });
   }
+
+  FlatWindow get _window => _windows[_selected];
+
+  FlatWindow _newWindow() => FlatWindow(id: const Uuid().v4(), azimuth: 180);
+
+  void _change(FlatWindow window) => _windows[_selected] = window;
+
+  void _addWindow() => setState(() {
+        _windows.add(_newWindow());
+        _selected = _windows.length - 1;
+        _followCompass = false;
+      });
+
+  void _removeWindow() => setState(() {
+        _windows.removeAt(_selected);
+        _selected = 0;
+        _followCompass = false;
+      });
 
   @override
   void dispose() {
@@ -73,7 +95,7 @@ class _SolarVisorScreenState extends State<SolarVisorScreen> {
     try {
       final enabled = await Geolocator.isLocationServiceEnabled();
       if (!enabled) {
-        setState(() => _statusMessage = l10n.gpsUnavailable);
+        if (mounted) setState(() => _statusMessage = l10n.gpsUnavailable);
         return;
       }
       var perm = await Geolocator.checkPermission();
@@ -81,7 +103,7 @@ class _SolarVisorScreenState extends State<SolarVisorScreen> {
         perm = await Geolocator.requestPermission();
       }
       if (perm == LocationPermission.denied || perm == LocationPermission.deniedForever) {
-        setState(() => _statusMessage = l10n.gpsUnavailable);
+        if (mounted) setState(() => _statusMessage = l10n.gpsUnavailable);
         return;
       }
       final pos = await Geolocator.getCurrentPosition(
@@ -109,10 +131,9 @@ class _SolarVisorScreenState extends State<SolarVisorScreen> {
   Future<void> _save() async {
     await widget.onSave(
       widget.visit.copyWith(
-        facadeAzimuth: _azimuth,
+        windows: _windows,
         latitude: _latitude,
         longitude: _longitude,
-        obstruction: _obstruction,
       ),
     );
     if (mounted) {
@@ -123,271 +144,251 @@ class _SolarVisorScreenState extends State<SolarVisorScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final analysis = SolarEngine.analyze(
+    final window = _window;
+    final selected = SolarEngine.analyzeWindows(
       latitude: _latitude,
-      facadeAzimuth: _azimuth,
-      obstruction: _obstruction,
+      longitude: _longitude,
+      windows: <FlatWindow>[window],
     );
-    final amber = FlatLensColors.amberOf(context);
-    final teal = FlatLensColors.tealOf(context);
-    final terra = FlatLensColors.terraOf(context);
+    final home = _windows.length == 1
+        ? selected
+        : SolarEngine.analyzeWindows(
+            latitude: _latitude,
+            longitude: _longitude,
+            windows: _windows,
+          );
+    final bad = FlatLensColors.badOf(context);
     final muted = FlatLensColors.mutedOf(context);
+    final now = DateTime.now();
 
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.solarVisorTitle),
-        actions: <Widget>[
-          TextButton(
-            onPressed: _save,
-            child: Text(l10n.save, style: const TextStyle(fontWeight: FontWeight.w700)),
-          ),
-        ],
+        actions: <Widget>[TextButton(onPressed: _save, child: Text(l10n.save))],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
         children: <Widget>[
-          // Hemisphere pill & hint
-          Center(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: amber.withValues(alpha: 0.14),
-                borderRadius: BorderRadius.circular(20),
+          Wrap(
+            spacing: 8,
+            children: <Widget>[
+              for (final (index, w) in _windows.indexed)
+                ChoiceChip(
+                  label: Text(
+                    '${l10n.windowLabel(w, index)} (${l10n.direction(SolarEngine.cardinalFromDegrees(w.azimuth))})',
+                  ),
+                  selected: index == _selected,
+                  onSelected: (_) => setState(() {
+                    _selected = index;
+                    _followCompass = false;
+                  }),
+                ),
+              ActionChip(
+                avatar: const Icon(Icons.add_rounded, size: 18),
+                label: Text(l10n.windowAdd),
+                onPressed: _addWindow,
               ),
-              child: Text(
-                analysis.isSouthernHemisphere
-                    ? l10n.southHemisphereBadge
-                    : l10n.northHemisphereBadge,
-                style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: amber),
-              ),
-            ),
+            ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           Text(
             l10n.solarHint,
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 12.5, color: muted),
+            style: TextStyle(fontSize: 14.5, height: 1.35, color: muted),
           ),
-          if (_magneticWarning && _followCompass) ...<Widget>[
-            const SizedBox(height: 10),
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: terra.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: terra.withValues(alpha: 0.4)),
-              ),
+          if (_magneticWarning && _followCompass)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Icon(Icons.warning_amber_rounded, color: terra, size: 18),
+                  Icon(Icons.warning_amber_rounded, color: bad, size: 21),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       l10n.magneticWarning,
-                      style: TextStyle(fontSize: 12, color: terra, fontWeight: FontWeight.w600),
+                      style: TextStyle(fontSize: 14, height: 1.35, color: bad),
                     ),
                   ),
                 ],
               ),
             ),
-          ],
-          const SizedBox(height: 16),
-
-          // Interactive Dual-Solstice Solar Dial
+          const SizedBox(height: 8),
           Center(
             child: SolarDial(
-              analysis: analysis,
-              size: 290,
-              onAzimuthDragged: (deg) {
-                setState(() {
-                  _followCompass = false;
-                  _azimuth = deg;
-                });
-              },
+              analysis: selected,
+              size: 300,
+              directionLabel: l10n.direction,
+              otherFacades: <double>[
+                for (final (index, w) in _windows.indexed)
+                  if (index != _selected) w.azimuth,
+              ],
+              onAzimuthDragged: (deg) => setState(() {
+                _followCompass = false;
+                _change(window.copyWith(azimuth: deg));
+              }),
             ),
           ),
-          const SizedBox(height: 12),
-
-          // Live Compass vs Manual toggle
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              ChoiceChip(
-                avatar: const Icon(Icons.touch_app_rounded, size: 16),
+          const SizedBox(height: 4),
+          SegmentedButton<bool>(
+            segments: <ButtonSegment<bool>>[
+              ButtonSegment<bool>(
+                value: false,
+                icon: const Icon(Icons.touch_app_rounded, size: 18),
                 label: Text(l10n.manualDial),
-                selected: !_followCompass,
-                onSelected: (_) => setState(() => _followCompass = false),
               ),
-              const SizedBox(width: 10),
-              ChoiceChip(
-                avatar: const Icon(Icons.explore_rounded, size: 16),
+              ButtonSegment<bool>(
+                value: true,
+                icon: const Icon(Icons.explore_rounded, size: 18),
                 label: Text(l10n.followCompass),
-                selected: _followCompass,
-                onSelected: (_) => setState(() => _followCompass = true),
               ),
             ],
+            showSelectedIcon: false,
+            selected: <bool>{_followCompass},
+            onSelectionChanged: (sel) => setState(() => _followCompass = sel.first),
           ),
-          const SizedBox(height: 16),
-
-          // Summer / Winter Direct Sun Readout Cards
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: _SunStatCard(
-                  label: l10n.summerSun,
-                  hours: analysis.summerHours,
-                  window: analysis.summerWindow?.formatted,
-                  color: amber,
+          const SizedBox(height: 24),
+          Section(
+            title: _windows.length > 1 ? l10n.homeSun : l10n.sunProfileLabel(home.sunProfile),
+            note: l10n.clockNote,
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  children: <Widget>[
+                    _SeasonBlock(label: l10n.summerSun, day: home.summer),
+                    const SizedBox(height: 16),
+                    _SeasonBlock(
+                      label: l10n.todaySun,
+                      day: home.today,
+                      nowMinutes: now.hour * 60 + now.minute,
+                    ),
+                    const SizedBox(height: 16),
+                    _SeasonBlock(label: l10n.winterSun, day: home.winter),
+                  ],
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _SunStatCard(
-                  label: l10n.winterSun,
-                  hours: analysis.winterHours,
-                  window: analysis.winterWindow?.formatted,
-                  color: teal,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Center(
-            child: Text(
-              '${l10n.sunProfileLabel(analysis.sunProfile)} · ${l10n.todaySun}: ${analysis.todayHours.toStringAsFixed(1)} h',
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: Theme.of(context).colorScheme.onSurface,
-                fontFeatures: AppTheme.tabularFeatures,
               ),
             ),
           ),
-          const SizedBox(height: 20),
-
-          // Obstruction level selector
-          Text(
-            l10n.obstructionLabel.toUpperCase(),
-            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.0, color: muted),
-          ),
-          const SizedBox(height: 8),
-          SegmentedButton<ObstructionLevel>(
-            segments: ObstructionLevel.values
-                .map(
-                  (level) => ButtonSegment<ObstructionLevel>(
+          Section(
+            title: l10n.obstructionLabel,
+            child: SegmentedButton<ObstructionLevel>(
+              showSelectedIcon: false,
+              segments: <ButtonSegment<ObstructionLevel>>[
+                for (final level in ObstructionLevel.values)
+                  ButtonSegment<ObstructionLevel>(
                     value: level,
                     label: Text(l10n.obstructionLabelFor(level)),
                   ),
-                )
-                .toList(),
-            selected: <ObstructionLevel>{_obstruction},
-            onSelectionChanged: (sel) => setState(() => _obstruction = sel.first),
-          ),
-          const SizedBox(height: 20),
-
-          // Latitude / City preset picker
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: <Widget>[
-              Text(
-                l10n.locationLatLabel.toUpperCase(),
-                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.0, color: muted),
-              ),
-              TextButton.icon(
-                onPressed: _locating ? null : _fetchGps,
-                icon: _locating
-                    ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Icon(Icons.my_location_rounded, size: 16),
-                label: Text(l10n.useGps),
-              ),
-            ],
-          ),
-          if (_statusMessage != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: Text(_statusMessage!, style: TextStyle(fontSize: 12, color: terra)),
+              ],
+              selected: <ObstructionLevel>{window.obstruction},
+              onSelectionChanged: (sel) =>
+                  setState(() => _change(window.copyWith(obstruction: sel.first))),
             ),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: kCityPresets.map((city) {
-              final selected = (_latitude - city.latitude).abs() < 0.05;
-              return ChoiceChip(
-                label: Text(city.name),
-                selected: selected,
-                onSelected: (_) => setState(() {
-                  _latitude = city.latitude;
-                  _longitude = city.longitude;
-                  _statusMessage = null;
-                }),
-              );
-            }).toList(),
           ),
+          SavedTextField(
+            key: ValueKey<String>(window.id),
+            label: l10n.windowName,
+            hint: l10n.windowDefaultName('${_selected + 1}'),
+            value: window.name,
+            onChanged: (text) => setState(() => _change(_window.copyWith(name: text.trim()))),
+          ),
+          if (_windows.length > 1)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                style: TextButton.styleFrom(foregroundColor: bad),
+                onPressed: _removeWindow,
+                icon: const Icon(Icons.delete_outline_rounded, size: 20),
+                label: Text(l10n.windowRemove),
+              ),
+            ),
           const SizedBox(height: 24),
-          FilledButton.icon(
-            onPressed: _save,
-            icon: const Icon(Icons.check_rounded),
-            label: Text(l10n.saveSolar),
+          Section(
+            title: l10n.locationLatLabel,
+            action: TextButton.icon(
+              onPressed: _locating ? null : _fetchGps,
+              icon: _locating
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.my_location_rounded, size: 18),
+              label: Text(l10n.useGps),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                if (_statusMessage != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Text(_statusMessage!, style: TextStyle(fontSize: 14, color: bad)),
+                  ),
+                Wrap(
+                  spacing: 8,
+                  children: <Widget>[
+                    for (final city in kCityPresets)
+                      ChoiceChip(
+                        label: Text(city.name),
+                        selected: (_latitude - city.latitude).abs() < 0.3 &&
+                            (_longitude - city.longitude).abs() < 0.3,
+                        onSelected: (_) => setState(() {
+                          _latitude = city.latitude;
+                          _longitude = city.longitude;
+                          _statusMessage = null;
+                        }),
+                      ),
+                  ],
+                ),
+              ],
+            ),
           ),
+          FilledButton(onPressed: _save, child: Text(l10n.saveSolar)),
         ],
       ),
     );
   }
 }
 
-class _SunStatCard extends StatelessWidget {
-  const _SunStatCard({
-    required this.label,
-    required this.hours,
-    required this.window,
-    required this.color,
-  });
+class _SeasonBlock extends StatelessWidget {
+  const _SeasonBlock({required this.label, required this.day, this.nowMinutes});
 
   final String label;
-  final double hours;
-  final String? window;
-  final Color color;
+  final SolarDay day;
+  final int? nowMinutes;
 
   @override
   Widget build(BuildContext context) {
-    final muted = FlatLensColors.mutedOf(context);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    final l10n = AppLocalizations.of(context)!;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
           children: <Widget>[
-            Row(
-              children: <Widget>[
-                Container(
-                  width: 9,
-                  height: 9,
-                  decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+            Text(label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                day.formatted ?? l10n.sunNone,
+                textAlign: TextAlign.right,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: FlatLensColors.mutedOf(context),
+                  fontFeatures: AppTheme.tabularFeatures,
                 ),
-                const SizedBox(width: 6),
-                Text(
-                  label.toUpperCase(),
-                  style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, letterSpacing: 0.8, color: muted),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Text(
-              '${hours.toStringAsFixed(1)} h',
-              style: AppTheme.metricStyle(context, fontSize: 28, color: color),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              window ?? '—',
-              style: TextStyle(
-                fontSize: 12,
-                color: muted,
-                fontFeatures: AppTheme.tabularFeatures,
               ),
+            ),
+            const SizedBox(width: 12),
+            Text(
+              '${day.hours.toStringAsFixed(1)} h',
+              style: AppTheme.metricStyle(context, fontSize: 20),
             ),
           ],
         ),
-      ),
+        const SizedBox(height: 8),
+        SunStrip(day: day, height: 20, showHours: true, nowMinutes: nowMinutes),
+      ],
     );
   }
 }

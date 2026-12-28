@@ -12,8 +12,9 @@ class RadarSeries {
   });
 
   final String label;
-  /// 5 normalized values in 0..100.
-  final List<double> values;
+
+  /// One value per axis in 0..100; null if that area is not measured.
+  final List<double?> values;
   final Color color;
 }
 
@@ -38,7 +39,7 @@ class RadarChart extends StatelessWidget {
         painter: _RadarChartPainter(
           axes: axes,
           series: series,
-          border: FlatLensColors.borderOf(context),
+          border: FlatLensColors.lineOf(context),
           ink: Theme.of(context).colorScheme.onSurface,
           muted: FlatLensColors.mutedOf(context),
         ),
@@ -106,7 +107,12 @@ class _RadarChartPainter extends CustomPainter {
       final tp = TextPainter(
         text: TextSpan(
           text: axes[i],
-          style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: muted),
+          style: TextStyle(
+            fontFamily: AppTheme.fontFamily,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: muted,
+          ),
         ),
         textDirection: TextDirection.ltr,
       )..layout();
@@ -118,7 +124,7 @@ class _RadarChartPainter extends CustomPainter {
       if (s.values.length != n) continue;
       final path = Path();
       for (int i = 0; i < n; i++) {
-        final p = pointFor(i, (s.values[i] / 100.0).clamp(0.05, 1.0));
+        final p = pointFor(i, ((s.values[i] ?? 0) / 100.0).clamp(0.05, 1.0));
         if (i == 0) {
           path.moveTo(p.dx, p.dy);
         } else {
@@ -142,8 +148,16 @@ class _RadarChartPainter extends CustomPainter {
           ..strokeJoin = StrokeJoin.round,
       );
       for (int i = 0; i < n; i++) {
-        final p = pointFor(i, (s.values[i] / 100.0).clamp(0.05, 1.0));
-        canvas.drawCircle(p, 3.8, Paint()..color = s.color);
+        final p = pointFor(i, ((s.values[i] ?? 0) / 100.0).clamp(0.05, 1.0));
+        final measured = s.values[i] != null;
+        canvas.drawCircle(
+          p,
+          3.8,
+          Paint()
+            ..color = s.color
+            ..strokeWidth = 1.6
+            ..style = measured ? PaintingStyle.fill : PaintingStyle.stroke,
+        );
       }
     }
   }

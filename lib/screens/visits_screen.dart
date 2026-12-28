@@ -1,22 +1,22 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/l10n_helpers.dart';
 import '../core/scoring_engine.dart';
 import '../core/solar_engine.dart';
 import '../l10n/app_localizations.dart';
+import '../models/app_settings.dart';
 import '../models/visit.dart';
 import '../state/app_controller.dart';
 import '../theme/app_theme.dart';
 import '../widgets/score_ring.dart';
+import '../widgets/sun_strip.dart';
+import '../widgets/visit_cover.dart';
 import 'visit_cockpit_screen.dart';
 
 enum _SortMode { score, cost, recent }
 
 class VisitsScreen extends StatefulWidget {
-  const VisitsScreen({
-    super.key,
-    required this.controller,
-    required this.onCreateVisit,
-  });
+  const VisitsScreen({super.key, required this.controller, required this.onCreateVisit});
 
   final AppController controller;
   final VoidCallback onCreateVisit;
@@ -26,241 +26,310 @@ class VisitsScreen extends StatefulWidget {
 }
 
 class _VisitsScreenState extends State<VisitsScreen> {
-  String _query = '';
+  final TextEditingController _search = TextEditingController();
   _SortMode _sortMode = _SortMode.score;
+  VisitStatus? _status;
+  bool _onlyFavorites = false;
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  void _open(FlatVisit visit) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => VisitCockpitScreen(visitId: visit.id, controller: widget.controller),
+      ),
+    );
+  }
+
+  List<FlatVisit> _visible(List<FlatVisit> all, AppSettings settings) {
+    final query = _search.text.trim().toLowerCase();
+    final list = all.where((v) {
+      if (_status != null && v.status != _status) return false;
+      if (_onlyFavorites && !v.isFavorite) return false;
+      return query.isEmpty ||
+          v.title.toLowerCase().contains(query) ||
+          v.neighborhood.toLowerCase().contains(query) ||
+          v.address.toLowerCase().contains(query);
+    }).toList();
+
+    double cost(FlatVisit v) => v.realMonthlyCost <= 0 ? double.infinity : v.realMonthlyCost;
+    switch (_sortMode) {
+      case _SortMode.score:
+        final scores = <String, VisitScores>{
+          for (final v in list) v.id: ScoringEngine.evaluate(v, settings),
+        };
+        list.sort((a, b) => ScoringEngine.compare(scores[a.id]!, scores[b.id]!));
+      case _SortMode.cost:
+        list.sort((a, b) => cost(a).compareTo(cost(b)));
+      case _SortMode.recent:
+        list.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    }
+    // Ruled-out flats stay at the end unless they are what is being looked at.
+    if (_status == null) {
+      return <FlatVisit>[
+        ...list.where((v) => v.status != VisitStatus.discarded),
+        ...list.where((v) => v.status == VisitStatus.discarded),
+      ];
+    }
+    return list;
+  }
+
+  FlatVisit? _nextAppointment(List<FlatVisit> all) {
+    final now = DateTime.now().subtract(const Duration(hours: 1));
+    final upcoming = all
+        .where((v) =>
+            v.status == VisitStatus.toVisit &&
+            v.appointmentAt != null &&
+            v.appointmentAt!.isAfter(now))
+        .toList()
+      ..sort((a, b) => a.appointmentAt!.compareTo(b.appointmentAt!));
+    return upcoming.isEmpty ? null : upcoming.first;
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final muted = FlatLensColors.mutedOf(context);
-    final amber = FlatLensColors.amberOf(context);
-    final teal = FlatLensColors.tealOf(context);
-    final terra = FlatLensColors.terraOf(context);
-
     return AnimatedBuilder(
       animation: widget.controller,
       builder: (context, _) {
-        final settings = widget.controller.settings;
         final all = widget.controller.visits;
+        final settings = widget.controller.settings;
+        if (all.isEmpty) {
+          return _EmptyState(
+            loadFailed: widget.controller.loadFailed,
+            onCreate: widget.onCreateVisit,
+            onLoadSamples: widget.controller.loadSampleVisits,
+          );
+        }
 
-        final filtered = all.where((v) {
-          if (_query.isEmpty) return true;
-          final q = _query.toLowerCase();
-          return v.title.toLowerCase().contains(q) ||
-              v.neighborhood.toLowerCase().contains(q) ||
-              v.address.toLowerCase().contains(q);
-        }).toList();
-
-        filtered.sort((a, b) {
-          switch (_sortMode) {
-            case _SortMode.score:
-              return ScoringEngine.evaluate(b, settings)
-                  .weightedTotal
-                  .compareTo(ScoringEngine.evaluate(a, settings).weightedTotal);
-            case _SortMode.cost:
-              final ca = a.realMonthlyCost <= 0 ? double.infinity : a.realMonthlyCost;
-              final cb = b.realMonthlyCost <= 0 ? double.infinity : b.realMonthlyCost;
-              return ca.compareTo(cb);
-            case _SortMode.recent:
-              return b.updatedAt.compareTo(a.updatedAt);
-          }
-        });
+        final visible = _visible(all, settings);
+        final next = _nextAppointment(all);
 
         return Scaffold(
           appBar: AppBar(
-            title: Row(
-              children: <Widget>[
-                Container(
-                  width: 28,
-                  height: 28,
-                  decoration: BoxDecoration(
-                    color: teal,
-                    borderRadius: BorderRadius.circular(8),
+            title: Text(l10n.appTitle),
+            actions: <Widget>[
+              PopupMenuButton<_SortMode>(
+                initialValue: _sortMode,
+                onSelected: (mode) => setState(() => _sortMode = mode),
+                itemBuilder: (_) => <PopupMenuEntry<_SortMode>>[
+                  for (final mode in _SortMode.values)
+                    PopupMenuItem<_SortMode>(value: mode, child: Text(_sortLabel(l10n, mode))),
+                ],
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  child: Row(
+                    children: <Widget>[
+                      Icon(
+                        Icons.swap_vert_rounded,
+                        size: 20,
+                        color: FlatLensColors.primaryOf(context),
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        _sortLabel(l10n, _sortMode),
+                        style: TextStyle(
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w700,
+                          color: FlatLensColors.primaryOf(context),
+                        ),
+                      ),
+                    ],
                   ),
-                  child: const Icon(Icons.architecture_rounded, color: Colors.white, size: 17),
                 ),
-                const SizedBox(width: 10),
-                Text(l10n.appTitle),
-              ],
-            ),
+              ),
+            ],
           ),
-          body: all.isEmpty
-              ? Center(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(28),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        Container(
-                          width: 84,
-                          height: 84,
-                          decoration: BoxDecoration(
-                            color: amber.withValues(alpha: 0.14),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(Icons.wb_sunny_outlined, size: 42, color: amber),
-                        ),
-                        const SizedBox(height: 20),
-                        Text(
-                          l10n.emptyTitle,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.4),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          l10n.emptySubtitle,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: 14, color: muted, height: 1.4),
-                        ),
-                        const SizedBox(height: 24),
-                        SizedBox(
-                          width: double.infinity,
-                          child: FilledButton.icon(
-                            onPressed: widget.onCreateVisit,
-                            icon: const Icon(Icons.add_rounded),
-                            label: Text(l10n.startFirstVisit),
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        SizedBox(
-                          width: double.infinity,
-                          child: OutlinedButton.icon(
-                            onPressed: () => widget.controller.loadSampleVisits(),
-                            icon: const Icon(Icons.auto_awesome_outlined),
-                            label: Text(l10n.loadSampleFlats),
-                          ),
-                        ),
-                      ],
-                    ),
+          body: ListView(
+            padding: const EdgeInsets.only(bottom: 96),
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 2, 16, 10),
+                child: TextField(
+                  controller: _search,
+                  decoration: InputDecoration(
+                    hintText: l10n.searchHint,
+                    prefixIcon: const Icon(Icons.search_rounded, size: 21),
                   ),
-                )
-              : Column(
+                  onChanged: (_) => setState(() {}),
+                ),
+              ),
+              SizedBox(
+                height: 48,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
                   children: <Widget>[
-                    // Search + sort bar
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                      child: Column(
-                        children: <Widget>[
-                          TextField(
-                            decoration: InputDecoration(
-                              hintText: l10n.searchHint,
-                              prefixIcon: const Icon(Icons.search_rounded, size: 20),
-                              isDense: true,
-                            ),
-                            onChanged: (val) => setState(() => _query = val),
-                          ),
-                          const SizedBox(height: 8),
-                          Row(
-                            children: <Widget>[
-                              ChoiceChip(
-                                label: Text(l10n.sortScore),
-                                selected: _sortMode == _SortMode.score,
-                                visualDensity: VisualDensity.compact,
-                                onSelected: (_) => setState(() => _sortMode = _SortMode.score),
-                              ),
-                              const SizedBox(width: 6),
-                              ChoiceChip(
-                                label: Text(l10n.sortCost),
-                                selected: _sortMode == _SortMode.cost,
-                                visualDensity: VisualDensity.compact,
-                                onSelected: (_) => setState(() => _sortMode = _SortMode.cost),
-                              ),
-                              const SizedBox(width: 6),
-                              ChoiceChip(
-                                label: Text(l10n.sortRecent),
-                                selected: _sortMode == _SortMode.recent,
-                                visualDensity: VisualDensity.compact,
-                                onSelected: (_) => setState(() => _sortMode = _SortMode.recent),
-                              ),
-                            ],
-                          ),
-                        ],
+                    FilterChip(
+                      avatar: Icon(
+                        Icons.favorite_rounded,
+                        size: 16,
+                        color: _onlyFavorites
+                            ? Theme.of(context).colorScheme.onPrimary
+                            : FlatLensColors.primaryOf(context),
                       ),
+                      label: Text(l10n.filterFavorites),
+                      selected: _onlyFavorites,
+                      onSelected: (on) => setState(() => _onlyFavorites = on),
                     ),
-                    Expanded(
-                      child: ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
-                        itemCount: filtered.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: 10),
-                        itemBuilder: (context, index) {
-                          final visit = filtered[index];
-                          final scores = ScoringEngine.evaluate(visit, settings);
-                          final solar = visit.facadeAzimuth != null
-                              ? SolarEngine.analyze(
-                                  latitude: visit.latitude,
-                                  facadeAzimuth: visit.facadeAzimuth!,
-                                  obstruction: visit.obstruction,
-                                )
-                              : null;
-
-                          return _VisitCard(
-                            visit: visit,
-                            score: scores.weightedTotal,
-                            costText: visit.realMonthlyCost > 0
-                                ? '${settings.formatMoney(visit.realMonthlyCost)}${l10n.perMonthShort}'
-                                : '—',
-                            solarText: solar != null
-                                ? '${solar.cardinalDirection} · ${solar.winterHours.toStringAsFixed(1)}h'
-                                : '—',
-                            noiseText: visit.closedWindowAvgDb != null
-                                ? '${visit.closedWindowAvgDb!.round()} dB'
-                                : '—',
-                            areaText: visit.areaSqm > 0 ? settings.formatArea(visit.areaSqm) : null,
-                            defectLabel: visit.defectCount > 0 ? '${visit.defectCount} ${l10n.defectsShort}' : null,
-                            amber: amber,
-                            teal: teal,
-                            terra: terra,
-                            onTap: () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => VisitCockpitScreen(
-                                  visitId: visit.id,
-                                  controller: widget.controller,
-                                ),
-                              ),
-                            ),
-                          );
-                        },
+                    for (final status in VisitStatus.values)
+                      Padding(
+                        padding: const EdgeInsets.only(left: 8),
+                        child: FilterChip(
+                          label: Text(l10n.statusLabelFor(status)),
+                          selected: _status == status,
+                          onSelected: (on) => setState(() => _status = on ? status : null),
+                        ),
                       ),
-                    ),
                   ],
                 ),
+              ),
+              if (next != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                  child: _NextVisitBanner(visit: next, onTap: () => _open(next)),
+                ),
+              const SizedBox(height: 10),
+              if (visible.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(32, 40, 32, 0),
+                  child: Column(
+                    children: <Widget>[
+                      Text(
+                        l10n.noResults,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(fontSize: 16, height: 1.4),
+                      ),
+                      const SizedBox(height: 12),
+                      TextButton(
+                        onPressed: () => setState(() {
+                          _search.clear();
+                          _status = null;
+                          _onlyFavorites = false;
+                        }),
+                        child: Text(l10n.clearFilters),
+                      ),
+                    ],
+                  ),
+                ),
+              for (final visit in visible)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  child: _VisitCard(
+                    key: ValueKey<String>(visit.id),
+                    visit: visit,
+                    settings: settings,
+                    onTap: () => _open(visit),
+                    onToggleFavorite: () => widget.controller.upsertVisit(
+                      visit.copyWith(isFavorite: !visit.isFavorite),
+                    ),
+                  ),
+                ),
+            ],
+          ),
         );
       },
     );
   }
+
+  String _sortLabel(AppLocalizations l10n, _SortMode mode) => switch (mode) {
+        _SortMode.score => l10n.sortScore,
+        _SortMode.cost => l10n.sortCost,
+        _SortMode.recent => l10n.sortRecent,
+      };
 }
 
-class _VisitCard extends StatelessWidget {
-  const _VisitCard({
-    required this.visit,
-    required this.score,
-    required this.costText,
-    required this.solarText,
-    required this.noiseText,
-    required this.areaText,
-    required this.defectLabel,
-    required this.amber,
-    required this.teal,
-    required this.terra,
-    required this.onTap,
+class _EmptyState extends StatelessWidget {
+  const _EmptyState({
+    required this.loadFailed,
+    required this.onCreate,
+    required this.onLoadSamples,
   });
 
+  final bool loadFailed;
+  final VoidCallback onCreate;
+  final VoidCallback onLoadSamples;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final now = DateTime.now();
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.appTitle)),
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 460),
+            child: loadFailed
+                ? Text(l10n.loadError, style: const TextStyle(fontSize: 17, height: 1.4))
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      Card(
+                        clipBehavior: Clip.antiAlias,
+                        child: SizedBox(
+                          height: 210,
+                          child: VisitCover(
+                            visit: FlatVisit(
+                              id: '',
+                              title: '',
+                              createdAt: now,
+                              updatedAt: now,
+                              floor: 3,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      Text(
+                        l10n.emptyTitle,
+                        style: const TextStyle(
+                          fontSize: 28,
+                          height: 1.12,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.8,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        l10n.emptySubtitle,
+                        style: TextStyle(
+                          fontSize: 16,
+                          height: 1.4,
+                          color: FlatLensColors.mutedOf(context),
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      FilledButton(onPressed: onCreate, child: Text(l10n.startFirstVisit)),
+                      const SizedBox(height: 10),
+                      OutlinedButton(onPressed: onLoadSamples, child: Text(l10n.loadSampleFlats)),
+                    ],
+                  ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NextVisitBanner extends StatelessWidget {
+  const _NextVisitBanner({required this.visit, required this.onTap});
+
   final FlatVisit visit;
-  final double score;
-  final String costText;
-  final String solarText;
-  final String noiseText;
-  final String? areaText;
-  final String? defectLabel;
-  final Color amber;
-  final Color teal;
-  final Color terra;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final muted = FlatLensColors.mutedOf(context);
-    return Card(
+    final l10n = AppLocalizations.of(context)!;
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: scheme.primary,
+      borderRadius: BorderRadius.circular(6),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -268,39 +337,26 @@ class _VisitCard extends StatelessWidget {
           padding: const EdgeInsets.all(14),
           child: Row(
             children: <Widget>[
-              ScoreRing(score: score, size: 60, strokeWidth: 5.0),
-              const SizedBox(width: 14),
+              Icon(Icons.event_rounded, color: scheme.onPrimary),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      visit.title,
-                      maxLines: 1,
+                      '${l10n.nextVisitTitle}: ${visit.title}',
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
-                    ),
-                    if (visit.neighborhood.isNotEmpty || areaText != null)
-                      Text(
-                        <String>[
-                          if (visit.neighborhood.isNotEmpty) visit.neighborhood,
-                          ?areaText,
-                        ].join(' · '),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 12, color: muted),
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: scheme.onPrimary,
                       ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 10,
-                      runSpacing: 4,
-                      children: <Widget>[
-                        _SpecChip(icon: Icons.payments_outlined, text: costText, color: Theme.of(context).colorScheme.onSurface),
-                        _SpecChip(icon: Icons.wb_sunny_outlined, text: solarText, color: amber),
-                        _SpecChip(icon: Icons.graphic_eq_rounded, text: noiseText, color: teal),
-                        if (defectLabel != null)
-                          _SpecChip(icon: Icons.report_problem_outlined, text: defectLabel!, color: terra),
-                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      formatAppointment(context, visit.appointmentAt!),
+                      style: TextStyle(fontSize: 14, color: scheme.onPrimary),
                     ),
                   ],
                 ),
@@ -313,30 +369,168 @@ class _VisitCard extends StatelessWidget {
   }
 }
 
-class _SpecChip extends StatelessWidget {
-  const _SpecChip({required this.icon, required this.text, required this.color});
+String formatAppointment(BuildContext context, DateTime at) {
+  final material = MaterialLocalizations.of(context);
+  final time = material.formatTimeOfDay(
+    TimeOfDay.fromDateTime(at),
+    alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
+  );
+  return '${material.formatMediumDate(at)}, $time';
+}
 
-  final IconData icon;
-  final String text;
-  final Color color;
+class _VisitCard extends StatelessWidget {
+  const _VisitCard({
+    super.key,
+    required this.visit,
+    required this.settings,
+    required this.onTap,
+    required this.onToggleFavorite,
+  });
+
+  final FlatVisit visit;
+  final AppSettings settings;
+  final VoidCallback onTap;
+  final VoidCallback onToggleFavorite;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        Icon(icon, size: 13, color: color),
-        const SizedBox(width: 3),
-        Text(
-          text,
-          style: TextStyle(
-            fontSize: 11.5,
-            fontWeight: FontWeight.w700,
-            color: color,
-            fontFeatures: AppTheme.tabularFeatures,
+    final l10n = AppLocalizations.of(context)!;
+    final muted = FlatLensColors.mutedOf(context);
+    final scores = ScoringEngine.evaluate(visit, settings);
+    final solar = SolarEngine.forVisit(visit);
+    final place = <String>[
+      if (visit.neighborhood.isNotEmpty) visit.neighborhood,
+      if (visit.areaSqm > 0) settings.formatArea(visit.areaSqm),
+    ].join(', ');
+
+    return Opacity(
+      opacity: visit.status == VisitStatus.discarded ? 0.62 : 1,
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    SizedBox(width: 104, child: VisitCover(visit: visit)),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(14, 12, 4, 12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: <Widget>[
+                                      Text(
+                                        visit.title,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontSize: 17,
+                                          height: 1.15,
+                                          fontWeight: FontWeight.w700,
+                                          letterSpacing: -0.2,
+                                        ),
+                                      ),
+                                      if (place.isNotEmpty)
+                                        Padding(
+                                          padding: const EdgeInsets.only(top: 3),
+                                          child: Text(
+                                            place,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(fontSize: 13.5, color: muted),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                Padding(
+                                  padding: const EdgeInsets.only(right: 8),
+                                  child: ScoreRing(
+                                    score: scores.total,
+                                    provisional: scores.isProvisional,
+                                    size: 48,
+                                    strokeWidth: 4,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            Row(
+                              children: <Widget>[
+                                Expanded(
+                                  child: Wrap(
+                                    spacing: 12,
+                                    runSpacing: 4,
+                                    crossAxisAlignment: WrapCrossAlignment.end,
+                                    children: <Widget>[
+                                      if (visit.realMonthlyCost > 0)
+                                        Text(
+                                          '${settings.formatMoney(visit.realMonthlyCost)}${l10n.perMonthShort}',
+                                          style: AppTheme.metricStyle(context, fontSize: 16),
+                                        ),
+                                      if (visit.closedWindowAvgDb != null)
+                                        Text(
+                                          '${visit.closedWindowAvgDb!.round()} dB',
+                                          style: AppTheme.metricStyle(
+                                            context,
+                                            fontSize: 16,
+                                            color: FlatLensColors.noiseColor(
+                                              context,
+                                              visit.closedWindowAvgDb,
+                                            ),
+                                          ),
+                                        ),
+                                      Text(
+                                        l10n.statusLabelFor(visit.status),
+                                        style: TextStyle(fontSize: 13.5, color: muted),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                IconButton(
+                                  tooltip: visit.isFavorite ? l10n.favoriteRemove : l10n.favoriteAdd,
+                                  icon: Icon(
+                                    visit.isFavorite
+                                        ? Icons.favorite_rounded
+                                        : Icons.favorite_border_rounded,
+                                    size: 21,
+                                    color: visit.isFavorite
+                                        ? FlatLensColors.primaryOf(context)
+                                        : muted,
+                                  ),
+                                  onPressed: onToggleFavorite,
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (solar != null)
+                SunStrip(
+                  day: solar.today,
+                  height: 10,
+                  semanticLabel: '${l10n.todaySun}: ${solar.todayHours.toStringAsFixed(1)} h',
+                ),
+            ],
           ),
         ),
-      ],
+      ),
     );
   }
 }

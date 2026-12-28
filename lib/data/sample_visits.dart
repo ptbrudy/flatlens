@@ -2,14 +2,16 @@ import 'package:uuid/uuid.dart';
 
 import '../models/visit.dart';
 
-List<FlatVisit> buildSampleVisits() {
+/// Example flats, with Spanish texts when the app is in Spanish.
+List<FlatVisit> buildSampleVisits({String languageCode = 'en'}) {
+  final es = languageCode == 'es';
   const uuid = Uuid();
   final now = DateTime.now();
 
   return <FlatVisit>[
     FlatVisit(
       id: uuid.v4(),
-      title: 'Sunny Quiet Loft',
+      title: es ? 'Loft tranquilo y soleado' : 'Sunny Quiet Loft',
       address: 'C/ del Olivar 42, 4ºB',
       neighborhood: 'Chamberí',
       listingUrl: 'https://example.com/listing-loft',
@@ -21,7 +23,8 @@ List<FlatVisit> buildSampleVisits() {
       hasElevator: true,
       commuteMinutes: 22,
       locationRating: 5,
-      notes: 'Double-glazed windows, quiet courtyard side bedrooms, morning & midday sun.',
+      notes: es ? 'Doble acristalamiento, dormitorios a patio tranquilo y sol hasta la tarde.'
+          : 'Double-glazed windows, quiet courtyard side bedrooms, morning & midday sun.',
       advertisedRent: 1180,
       communityFees: 65,
       utilitiesEstimate: 95,
@@ -30,12 +33,16 @@ List<FlatVisit> buildSampleVisits() {
       otherInitialCosts: 150,
       latitude: 40.4325,
       longitude: -3.7038,
-      facadeAzimuth: 175,
-      obstruction: ObstructionLevel.open,
-      closedWindowAvgDb: 33,
-      closedWindowPeakDb: 41,
-      openWindowAvgDb: 49,
-      openWindowPeakDb: 58,
+      status: VisitStatus.visited,
+      isFavorite: true,
+      windows: const <FlatWindow>[
+        FlatWindow(id: 'w1', azimuth: 175, obstruction: ObstructionLevel.open),
+        FlatWindow(id: 'w2', azimuth: 265, obstruction: ObstructionLevel.courtyard),
+      ],
+      noise: const <NoiseReading>[
+        NoiseReading(slot: DaySlot.morning, closedAvg: 33, closedPeak: 41, openAvg: 49, openPeak: 58),
+        NoiseReading(slot: DaySlot.evening, closedAvg: 31, closedPeak: 38, openAvg: 45, openPeak: 52),
+      ],
       checklist: const <String, CheckRating>{
         'waterPressure': CheckRating.good,
         'windowsGlazing': CheckRating.good,
@@ -51,7 +58,7 @@ List<FlatVisit> buildSampleVisits() {
     ),
     FlatVisit(
       id: uuid.v4(),
-      title: 'Central Avenue Studio',
+      title: es ? 'Estudio en la avenida' : 'Central Avenue Studio',
       address: 'Gran Vía Sur 19, 2ºA',
       neighborhood: 'Centro',
       listingUrl: 'https://example.com/listing-studio',
@@ -63,7 +70,8 @@ List<FlatVisit> buildSampleVisits() {
       hasElevator: false,
       commuteMinutes: 9,
       locationRating: 4,
-      notes: 'Super cheap rent and 9 min walk to work, but heavy bus noise and old windows.',
+      notes: es ? 'Alquiler muy barato y a 9 min andando del trabajo, pero pasan autobuses y las ventanas son viejas.'
+          : 'Super cheap rent and 9 min walk to work, but heavy bus noise and old windows.',
       advertisedRent: 840,
       communityFees: 55,
       utilitiesEstimate: 115,
@@ -72,12 +80,14 @@ List<FlatVisit> buildSampleVisits() {
       otherInitialCosts: 0,
       latitude: 40.4198,
       longitude: -3.7058,
-      facadeAzimuth: 22,
-      obstruction: ObstructionLevel.street,
-      closedWindowAvgDb: 56,
-      closedWindowPeakDb: 71,
-      openWindowAvgDb: 72,
-      openWindowPeakDb: 83,
+      status: VisitStatus.discarded,
+      isFavorite: false,
+      windows: const <FlatWindow>[
+        FlatWindow(id: 'w1', azimuth: 22, obstruction: ObstructionLevel.street),
+      ],
+      noise: const <NoiseReading>[
+        NoiseReading(slot: DaySlot.evening, closedAvg: 56, closedPeak: 71, openAvg: 72, openPeak: 83),
+      ],
       checklist: const <String, CheckRating>{
         'waterPressure': CheckRating.fair,
         'windowsGlazing': CheckRating.poor,
@@ -93,7 +103,7 @@ List<FlatVisit> buildSampleVisits() {
     ),
     FlatVisit(
       id: uuid.v4(),
-      title: 'Balanced Park Apartment',
+      title: es ? 'Piso junto al parque' : 'Balanced Park Apartment',
       address: 'Av. del Parque 88, 3ºD',
       neighborhood: 'Retiro',
       listingUrl: 'https://example.com/listing-park',
@@ -105,7 +115,8 @@ List<FlatVisit> buildSampleVisits() {
       hasElevator: true,
       commuteMinutes: 28,
       locationRating: 4,
-      notes: 'Great layout for remote work, afternoon sun, moderate traffic outside.',
+      notes: es ? 'Buena distribución para teletrabajar, sol de tarde y tráfico moderado.'
+          : 'Great layout for remote work, afternoon sun, moderate traffic outside.',
       advertisedRent: 1090,
       communityFees: 40,
       utilitiesEstimate: 105,
@@ -114,12 +125,14 @@ List<FlatVisit> buildSampleVisits() {
       otherInitialCosts: 80,
       latitude: 40.4115,
       longitude: -3.6810,
-      facadeAzimuth: 245,
-      obstruction: ObstructionLevel.street,
-      closedWindowAvgDb: 41,
-      closedWindowPeakDb: 49,
-      openWindowAvgDb: 57,
-      openWindowPeakDb: 66,
+      status: VisitStatus.applied,
+      isFavorite: false,
+      windows: const <FlatWindow>[
+        FlatWindow(id: 'w1', azimuth: 245, obstruction: ObstructionLevel.street),
+      ],
+      noise: const <NoiseReading>[
+        NoiseReading(slot: DaySlot.morning, closedAvg: 41, closedPeak: 49, openAvg: 57, openPeak: 66),
+      ],
       checklist: const <String, CheckRating>{
         'waterPressure': CheckRating.good,
         'windowsGlazing': CheckRating.good,

@@ -220,12 +220,6 @@ abstract class AppLocalizations {
   /// **'Done'**
   String get done;
 
-  /// No description provided for @edit.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit'**
-  String get edit;
-
   /// No description provided for @shareExport.
   ///
   /// In en, this message translates to:
@@ -301,7 +295,7 @@ abstract class AppLocalizations {
   /// No description provided for @scoreLabel.
   ///
   /// In en, this message translates to:
-  /// **'SCORE'**
+  /// **'Score'**
   String get scoreLabel;
 
   /// No description provided for @axisLight.
@@ -352,18 +346,6 @@ abstract class AppLocalizations {
   /// **'Tagged Photos'**
   String get instrumentPhotos;
 
-  /// No description provided for @instrumentCost.
-  ///
-  /// In en, this message translates to:
-  /// **'Real Cost'**
-  String get instrumentCost;
-
-  /// No description provided for @instrumentChecklist.
-  ///
-  /// In en, this message translates to:
-  /// **'Checklist'**
-  String get instrumentChecklist;
-
   /// No description provided for @notMeasured.
   ///
   /// In en, this message translates to:
@@ -397,7 +379,7 @@ abstract class AppLocalizations {
   /// No description provided for @solarHint.
   ///
   /// In en, this message translates to:
-  /// **'Point toward the window or drag the dial manually'**
+  /// **'Point the phone at the window, or turn the dial with your finger'**
   String get solarHint;
 
   /// No description provided for @followCompass.
@@ -459,18 +441,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Location unavailable — choose a city preset.'**
   String get gpsUnavailable;
-
-  /// No description provided for @southHemisphereBadge.
-  ///
-  /// In en, this message translates to:
-  /// **'Southern Hemisphere (North = Sunniest)'**
-  String get southHemisphereBadge;
-
-  /// No description provided for @northHemisphereBadge.
-  ///
-  /// In en, this message translates to:
-  /// **'Northern Hemisphere (South = Sunniest)'**
-  String get northHemisphereBadge;
 
   /// No description provided for @sunProfileMorning.
   ///
@@ -538,22 +508,10 @@ abstract class AppLocalizations {
   /// **'Stop'**
   String get stopMeasure;
 
-  /// No description provided for @measuring.
-  ///
-  /// In en, this message translates to:
-  /// **'Measuring...'**
-  String get measuring;
-
-  /// No description provided for @avgLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'AVG'**
-  String get avgLabel;
-
   /// No description provided for @peakLabel.
   ///
   /// In en, this message translates to:
-  /// **'PEAK'**
+  /// **'Peak'**
   String get peakLabel;
 
   /// No description provided for @insulationLabel.
@@ -597,12 +555,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Loud'**
   String get noiseLoud;
-
-  /// No description provided for @saveNoise.
-  ///
-  /// In en, this message translates to:
-  /// **'Save Readings'**
-  String get saveNoise;
 
   /// No description provided for @photosTitle.
   ///
@@ -835,7 +787,7 @@ abstract class AppLocalizations {
   /// No description provided for @checklistTitle.
   ///
   /// In en, this message translates to:
-  /// **'Tactile Inspection'**
+  /// **'Checklist'**
   String get checklistTitle;
 
   /// No description provided for @ratingGood.
@@ -925,7 +877,7 @@ abstract class AppLocalizations {
   /// No description provided for @compareTitle.
   ///
   /// In en, this message translates to:
-  /// **'Radar Comparator'**
+  /// **'Compare flats'**
   String get compareTitle;
 
   /// No description provided for @compareEmpty.
@@ -949,7 +901,7 @@ abstract class AppLocalizations {
   /// No description provided for @prioritiesSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Adjust sliders to re-rank flats in real time'**
+  /// **'Move a slider and the ranking updates'**
   String get prioritiesSubtitle;
 
   /// No description provided for @comparisonTableTitle.
@@ -961,7 +913,7 @@ abstract class AppLocalizations {
   /// No description provided for @winnerBadge.
   ///
   /// In en, this message translates to:
-  /// **'BEST'**
+  /// **'Best'**
   String get winnerBadge;
 
   /// No description provided for @settingsTitle.
@@ -997,13 +949,13 @@ abstract class AppLocalizations {
   /// No description provided for @themeLight.
   ///
   /// In en, this message translates to:
-  /// **'Paper Light'**
+  /// **'Tracing paper'**
   String get themeLight;
 
   /// No description provided for @themeDark.
   ///
   /// In en, this message translates to:
-  /// **'Carbon Dark'**
+  /// **'Blueprint'**
   String get themeDark;
 
   /// No description provided for @currencyLabel.
@@ -1047,6 +999,660 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'/mo'**
   String get perMonthShort;
+
+  /// No description provided for @statusToVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'To visit'**
+  String get statusToVisit;
+
+  /// No description provided for @statusVisited.
+  ///
+  /// In en, this message translates to:
+  /// **'Visited'**
+  String get statusVisited;
+
+  /// No description provided for @statusApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied'**
+  String get statusApplied;
+
+  /// No description provided for @statusDiscarded.
+  ///
+  /// In en, this message translates to:
+  /// **'Ruled out'**
+  String get statusDiscarded;
+
+  /// No description provided for @statusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get statusLabel;
+
+  /// No description provided for @filterFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Favourites'**
+  String get filterFavorites;
+
+  /// No description provided for @favoriteAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to favourites'**
+  String get favoriteAdd;
+
+  /// No description provided for @favoriteRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from favourites'**
+  String get favoriteRemove;
+
+  /// No description provided for @noResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No flats match. Clear the search or the filters.'**
+  String get noResults;
+
+  /// No description provided for @clearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get clearFilters;
+
+  /// No description provided for @appointmentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment'**
+  String get appointmentTitle;
+
+  /// No description provided for @appointmentAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Set date and time'**
+  String get appointmentAdd;
+
+  /// No description provided for @appointmentRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove appointment'**
+  String get appointmentRemove;
+
+  /// No description provided for @nextVisitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Next visit'**
+  String get nextVisitTitle;
+
+  /// No description provided for @reminderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get reminderLabel;
+
+  /// No description provided for @reminderNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get reminderNone;
+
+  /// No description provided for @reminder30.
+  ///
+  /// In en, this message translates to:
+  /// **'30 min before'**
+  String get reminder30;
+
+  /// No description provided for @reminder60.
+  ///
+  /// In en, this message translates to:
+  /// **'1 hour before'**
+  String get reminder60;
+
+  /// No description provided for @reminder120.
+  ///
+  /// In en, this message translates to:
+  /// **'2 hours before'**
+  String get reminder120;
+
+  /// No description provided for @reminderDay.
+  ///
+  /// In en, this message translates to:
+  /// **'1 day before'**
+  String get reminderDay;
+
+  /// No description provided for @reminderPast.
+  ///
+  /// In en, this message translates to:
+  /// **'That reminder time has already passed, so you will not be notified.'**
+  String get reminderPast;
+
+  /// No description provided for @notificationsDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off. Turn them on in system settings to get reminders.'**
+  String get notificationsDenied;
+
+  /// No description provided for @notificationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your visit starts at {time}.'**
+  String notificationBody(String time);
+
+  /// No description provided for @sectionSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get sectionSummary;
+
+  /// No description provided for @sectionMeasure.
+  ///
+  /// In en, this message translates to:
+  /// **'Measure'**
+  String get sectionMeasure;
+
+  /// No description provided for @sectionCosts.
+  ///
+  /// In en, this message translates to:
+  /// **'Costs'**
+  String get sectionCosts;
+
+  /// No description provided for @sectionNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get sectionNotes;
+
+  /// No description provided for @guidedStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start guided visit'**
+  String get guidedStart;
+
+  /// No description provided for @guidedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Guided visit'**
+  String get guidedTitle;
+
+  /// No description provided for @guidedStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {current} of {total}'**
+  String guidedStep(String current, String total);
+
+  /// No description provided for @guidedNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get guidedNext;
+
+  /// No description provided for @guidedBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get guidedBack;
+
+  /// No description provided for @guidedFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish visit'**
+  String get guidedFinish;
+
+  /// No description provided for @guidedDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit finished and marked as visited'**
+  String get guidedDone;
+
+  /// No description provided for @guidedArrival.
+  ///
+  /// In en, this message translates to:
+  /// **'The street and the building'**
+  String get guidedArrival;
+
+  /// No description provided for @guidedArrivalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Look around before you go in. What would coming home at night feel like?'**
+  String get guidedArrivalHint;
+
+  /// No description provided for @guidedCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'Condition of the flat'**
+  String get guidedCondition;
+
+  /// No description provided for @guidedConditionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Open taps, move blinds, look behind furniture.'**
+  String get guidedConditionHint;
+
+  /// No description provided for @guidedLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Sun through the windows'**
+  String get guidedLight;
+
+  /// No description provided for @guidedLightHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Stand at each main window and point the phone outside.'**
+  String get guidedLightHint;
+
+  /// No description provided for @guidedNoise.
+  ///
+  /// In en, this message translates to:
+  /// **'Noise'**
+  String get guidedNoise;
+
+  /// No description provided for @guidedNoiseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for silence for ten seconds: once with the window closed, once open.'**
+  String get guidedNoiseHint;
+
+  /// No description provided for @guidedPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get guidedPhotos;
+
+  /// No description provided for @guidedPhotosHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Photograph every room, every defect and every meter.'**
+  String get guidedPhotosHint;
+
+  /// No description provided for @guidedQuestionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask now. It is harder to get answers by message later.'**
+  String get guidedQuestionsHint;
+
+  /// No description provided for @guidedVerdict.
+  ///
+  /// In en, this message translates to:
+  /// **'First impression'**
+  String get guidedVerdict;
+
+  /// No description provided for @guidedVerdictHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write it down before you see the next one.'**
+  String get guidedVerdictHint;
+
+  /// No description provided for @questionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions for the landlord'**
+  String get questionsTitle;
+
+  /// No description provided for @questionAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add question'**
+  String get questionAdd;
+
+  /// No description provided for @questionAnswerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer'**
+  String get questionAnswerHint;
+
+  /// No description provided for @questionRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove question'**
+  String get questionRemove;
+
+  /// No description provided for @qIncluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Which bills are included in the rent?'**
+  String get qIncluded;
+
+  /// No description provided for @qDeposit.
+  ///
+  /// In en, this message translates to:
+  /// **'How much is the deposit, and when is it returned?'**
+  String get qDeposit;
+
+  /// No description provided for @qDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'How long is the contract, and how can I leave early?'**
+  String get qDuration;
+
+  /// No description provided for @qPriceUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'How will the rent go up each year?'**
+  String get qPriceUpdate;
+
+  /// No description provided for @qRegistration.
+  ///
+  /// In en, this message translates to:
+  /// **'Can I register my address here?'**
+  String get qRegistration;
+
+  /// No description provided for @qRepairs.
+  ///
+  /// In en, this message translates to:
+  /// **'Who pays for repairs, and how fast are they done?'**
+  String get qRepairs;
+
+  /// No description provided for @qNeighbors.
+  ///
+  /// In en, this message translates to:
+  /// **'What are the neighbours like?'**
+  String get qNeighbors;
+
+  /// No description provided for @qWhyFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Why did the last tenants leave?'**
+  String get qWhyFree;
+
+  /// No description provided for @qPets.
+  ///
+  /// In en, this message translates to:
+  /// **'Are pets allowed?'**
+  String get qPets;
+
+  /// No description provided for @qMoveIn.
+  ///
+  /// In en, this message translates to:
+  /// **'When could I move in?'**
+  String get qMoveIn;
+
+  /// No description provided for @prosTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What I like'**
+  String get prosTitle;
+
+  /// No description provided for @consTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What puts me off'**
+  String get consTitle;
+
+  /// No description provided for @addItemHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write and add'**
+  String get addItemHint;
+
+  /// No description provided for @addLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get addLabel;
+
+  /// No description provided for @removeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get removeLabel;
+
+  /// No description provided for @checklistEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit checklist'**
+  String get checklistEdit;
+
+  /// No description provided for @checklistEditHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what to check in every flat. Hidden points do not count towards the score.'**
+  String get checklistEditHint;
+
+  /// No description provided for @checklistAddHint.
+  ///
+  /// In en, this message translates to:
+  /// **'New point to check'**
+  String get checklistAddHint;
+
+  /// No description provided for @windowAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add window'**
+  String get windowAdd;
+
+  /// No description provided for @windowRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this window'**
+  String get windowRemove;
+
+  /// No description provided for @windowName.
+  ///
+  /// In en, this message translates to:
+  /// **'Window name'**
+  String get windowName;
+
+  /// No description provided for @windowDefaultName.
+  ///
+  /// In en, this message translates to:
+  /// **'Window {number}'**
+  String windowDefaultName(String number);
+
+  /// No description provided for @homeSun.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct sun in the home'**
+  String get homeSun;
+
+  /// No description provided for @sunNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No direct sun'**
+  String get sunNone;
+
+  /// No description provided for @clockNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Local clock time, daylight saving included. Neighbouring buildings are an estimate.'**
+  String get clockNote;
+
+  /// No description provided for @slotLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Time of day'**
+  String get slotLabel;
+
+  /// No description provided for @slotMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning'**
+  String get slotMorning;
+
+  /// No description provided for @slotAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Midday'**
+  String get slotAfternoon;
+
+  /// No description provided for @slotEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening'**
+  String get slotEvening;
+
+  /// No description provided for @slotNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Night'**
+  String get slotNight;
+
+  /// No description provided for @slotWorstNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The noisiest time of day is the one that counts for the score.'**
+  String get slotWorstNote;
+
+  /// No description provided for @clearReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this reading'**
+  String get clearReading;
+
+  /// No description provided for @backupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get backupTitle;
+
+  /// No description provided for @backupExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Create backup'**
+  String get backupExport;
+
+  /// No description provided for @backupExportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One file with every flat, photo and setting. Keep it outside this phone.'**
+  String get backupExportHint;
+
+  /// No description provided for @backupRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore backup'**
+  String get backupRestore;
+
+  /// No description provided for @backupRestoreHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a .flatlensbackup file'**
+  String get backupRestoreHint;
+
+  /// No description provided for @backupConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup has {count} flats. “Add” keeps what you have now. “Replace” deletes it first.'**
+  String backupConfirm(String count);
+
+  /// No description provided for @backupReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get backupReplace;
+
+  /// No description provided for @backupRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup restored'**
+  String get backupRestored;
+
+  /// No description provided for @storageError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save. Free up space on the phone and try again.'**
+  String get storageError;
+
+  /// No description provided for @loadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Your flats could not be opened. Close the app and open it again before adding anything.'**
+  String get loadError;
+
+  /// No description provided for @exportError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create the file. Try again.'**
+  String get exportError;
+
+  /// No description provided for @photoError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not add the photo. Check the camera and photo permissions.'**
+  String get photoError;
+
+  /// No description provided for @photoMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo file not available'**
+  String get photoMissing;
+
+  /// No description provided for @photoDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this photo?'**
+  String get photoDeleteConfirm;
+
+  /// No description provided for @provisionalScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Provisional score'**
+  String get provisionalScore;
+
+  /// No description provided for @measuredCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of 5 areas measured'**
+  String measuredCount(String count);
+
+  /// No description provided for @noScoreYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No measurements yet'**
+  String get noScoreYet;
+
+  /// No description provided for @setAsCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Use as cover'**
+  String get setAsCover;
+
+  /// No description provided for @cardinalN.
+  ///
+  /// In en, this message translates to:
+  /// **'N'**
+  String get cardinalN;
+
+  /// No description provided for @cardinalE.
+  ///
+  /// In en, this message translates to:
+  /// **'E'**
+  String get cardinalE;
+
+  /// No description provided for @cardinalS.
+  ///
+  /// In en, this message translates to:
+  /// **'S'**
+  String get cardinalS;
+
+  /// No description provided for @cardinalW.
+  ///
+  /// In en, this message translates to:
+  /// **'W'**
+  String get cardinalW;
+
+  /// No description provided for @yearlyCost.
+  ///
+  /// In en, this message translates to:
+  /// **'First-year cost'**
+  String get yearlyCost;
+
+  /// No description provided for @overBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} over budget'**
+  String overBudget(String amount);
+
+  /// No description provided for @underBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} under budget'**
+  String underBudget(String amount);
+
+  /// No description provided for @compareLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Three is the maximum. Remove one first.'**
+  String get compareLimit;
 }
 
 class _AppLocalizationsDelegate

@@ -11,12 +11,42 @@ class VisitRepository {
   VisitRepository({
     DatabaseFactory? databaseFactoryOverride,
     String? databasePathOverride,
+    Directory? photosDirectoryOverride,
   })  : _dbFactory = databaseFactoryOverride,
-        _dbPathOverride = databasePathOverride;
+        _dbPathOverride = databasePathOverride,
+        _photosDir = photosDirectoryOverride;
+
+  static const int schemaVersion = 2;
 
   final DatabaseFactory? _dbFactory;
   final String? _dbPathOverride;
+  Directory? _photosDir;
   Database? _db;
+
+  static const String _createVisits = '''
+    CREATE TABLE visits (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      status TEXT NOT NULL,
+      is_favorite INTEGER NOT NULL,
+      appointment_at TEXT,
+      data_json TEXT NOT NULL
+    )
+  ''';
+
+  static const String _createPhotos = '''
+    CREATE TABLE visit_photos (
+      id TEXT PRIMARY KEY,
+      visit_id TEXT NOT NULL,
+      file_path TEXT NOT NULL,
+      tag TEXT NOT NULL,
+      note TEXT NOT NULL,
+      captured_at TEXT NOT NULL,
+      FOREIGN KEY (visit_id) REFERENCES visits(id) ON DELETE CASCADE
+    )
+  ''';
 
   Future<Database> _database() async {
     if (_db != null && _db!.isOpen) return _db!;
@@ -26,98 +56,86 @@ class VisitRepository {
     _db = await dbFactory.openDatabase(
       dbPath,
       options: OpenDatabaseOptions(
-        version: 1,
+        version: schemaVersion,
         onConfigure: (db) async {
           await db.execute('PRAGMA foreign_keys = ON');
         },
         onCreate: (db, version) async {
-          await db.execute('''
-            CREATE TABLE visits (
-              id TEXT PRIMARY KEY,
-              title TEXT NOT NULL,
-              address TEXT NOT NULL,
-              neighborhood TEXT NOT NULL,
-              listing_url TEXT NOT NULL,
-              created_at TEXT NOT NULL,
-              updated_at TEXT NOT NULL,
-              area_sqm REAL NOT NULL,
-              rooms INTEGER NOT NULL,
-              floor INTEGER NOT NULL,
-              has_elevator INTEGER NOT NULL,
-              commute_minutes INTEGER NOT NULL,
-              location_rating INTEGER NOT NULL,
-              notes TEXT NOT NULL,
-              advertised_rent REAL NOT NULL,
-              community_fees REAL NOT NULL,
-              utilities_estimate REAL NOT NULL,
-              deposit_months REAL NOT NULL,
-              agency_fee REAL NOT NULL,
-              other_initial_costs REAL NOT NULL,
-              latitude REAL NOT NULL,
-              longitude REAL NOT NULL,
-              facade_azimuth REAL,
-              obstruction TEXT NOT NULL,
-              closed_avg_db REAL,
-              closed_peak_db REAL,
-              open_avg_db REAL,
-              open_peak_db REAL,
-              checklist_json TEXT NOT NULL
-            )
-          ''');
-          await db.execute('''
-            CREATE TABLE visit_photos (
-              id TEXT PRIMARY KEY,
-              visit_id TEXT NOT NULL,
-              file_path TEXT NOT NULL,
-              tag TEXT NOT NULL,
-              note TEXT NOT NULL,
-              captured_at TEXT NOT NULL,
-              FOREIGN KEY (visit_id) REFERENCES visits(id) ON DELETE CASCADE
-            )
-          ''');
+          await db.execute(_createVisits);
+          await db.execute(_createPhotos);
+        },
+        onUpgrade: (db, oldVersion, newVersion) async {
+          if (oldVersion < 2) await _upgradeFromV1(db);
         },
       ),
     );
     return _db!;
   }
 
+  /// Version 1 had one column per field. Rows are read before the tables are
+  /// dropped, because dropping `visits` would cascade into the photos.
+  Future<void> _upgradeFromV1(Database db) async {
+    final visitRows = await db.query('visits');
+    final photoRows = await db.query('visit_photos');
+    await db.execute('DROP TABLE visit_photos');
+    await db.execute('DROP TABLE visits');
+    await db.execute(_createVisits);
+    await db.execute(_createPhotos);
+
+    for (final row in visitRows) {
+      await db.insert('visits', _visitToRow(_visitFromV1Row(row)));
+    }
+    for (final row in photoRows) {
+      await db.insert('visit_photos', row);
+    }
+  }
+
+  /// Where the app keeps its own copy of every photo.
+  Future<Directory> photosDirectory() async {
+    final dir = _photosDir ??= Directory(
+      p.join((await getApplicationDocumentsDirectory()).path, 'flatlens_photos'),
+    );
+    if (!await dir.exists()) await dir.create(recursive: true);
+    return dir;
+  }
+
   Future<List<FlatVisit>> getAllVisits() async {
     final db = await _database();
     final rows = await db.query('visits', orderBy: 'updated_at DESC');
     final photoRows = await db.query('visit_photos', orderBy: 'captured_at DESC');
+    final dir = photoRows.isEmpty ? null : (await photosDirectory()).path;
 
     final photosByVisit = <String, List<VisitPhoto>>{};
     for (final row in photoRows) {
-      final photo = _photoFromRow(row);
+      final photo = _photoFromRow(row, dir!);
       photosByVisit.putIfAbsent(photo.visitId, () => <VisitPhoto>[]).add(photo);
     }
-
-    return rows.map((row) {
-      final id = row['id'] as String;
-      return _visitFromRow(row, photosByVisit[id] ?? const <VisitPhoto>[]);
-    }).toList();
+    return rows
+        .map((row) => _visitFromRow(row, photosByVisit[row['id']] ?? const <VisitPhoto>[]))
+        .toList();
   }
 
   Future<FlatVisit?> getVisit(String id) async {
-    final db = await _database();
-    final rows = await db.query('visits', where: 'id = ?', whereArgs: <Object?>[id]);
-    if (rows.isEmpty) return null;
-    final photoRows = await db.query(
-      'visit_photos',
-      where: 'visit_id = ?',
-      whereArgs: <Object?>[id],
-      orderBy: 'captured_at DESC',
-    );
-    return _visitFromRow(rows.first, photoRows.map(_photoFromRow).toList());
+    for (final visit in await getAllVisits()) {
+      if (visit.id == id) return visit;
+    }
+    return null;
   }
 
+  /// Updates in place. Never use INSERT OR REPLACE here: SQLite deletes the old
+  /// row first and the foreign key then deletes every photo of the visit.
   Future<void> upsertVisit(FlatVisit visit) async {
     final db = await _database();
-    await db.insert(
-      'visits',
-      _visitToRow(visit),
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
+    final row = _visitToRow(visit);
+    await db.transaction((txn) async {
+      final updated = await txn.update(
+        'visits',
+        row,
+        where: 'id = ?',
+        whereArgs: <Object?>[visit.id],
+      );
+      if (updated == 0) await txn.insert('visits', row);
+    });
   }
 
   Future<void> addPhoto(VisitPhoto photo) async {
@@ -129,61 +147,35 @@ class VisitRepository {
     );
   }
 
-  Future<void> updatePhotoNote(String photoId, String note) async {
+  Future<void> updatePhoto(VisitPhoto photo) async {
     final db = await _database();
     await db.update(
       'visit_photos',
-      <String, Object?>{'note': note},
+      <String, Object?>{'note': photo.note, 'tag': photo.tag.name},
       where: 'id = ?',
-      whereArgs: <Object?>[photoId],
+      whereArgs: <Object?>[photo.id],
     );
   }
 
-  Future<void> deletePhoto(String photoId, {bool deleteFile = true}) async {
+  Future<void> deletePhoto(VisitPhoto photo) async {
     final db = await _database();
-    if (deleteFile) {
-      final rows = await db.query(
-        'visit_photos',
-        columns: <String>['file_path'],
-        where: 'id = ?',
-        whereArgs: <Object?>[photoId],
-      );
-      if (rows.isNotEmpty) {
-        final path = rows.first['file_path'] as String;
-        await _safeDeleteFile(path);
-      }
-    }
-    await db.delete('visit_photos', where: 'id = ?', whereArgs: <Object?>[photoId]);
+    await db.delete('visit_photos', where: 'id = ?', whereArgs: <Object?>[photo.id]);
+    await _safeDeleteFile(photo.filePath);
   }
 
-  Future<void> deleteVisit(String id, {bool deleteFiles = true}) async {
+  Future<void> deleteVisit(FlatVisit visit) async {
     final db = await _database();
-    if (deleteFiles) {
-      final photoRows = await db.query(
-        'visit_photos',
-        columns: <String>['file_path'],
-        where: 'visit_id = ?',
-        whereArgs: <Object?>[id],
-      );
-      for (final row in photoRows) {
-        await _safeDeleteFile(row['file_path'] as String);
-      }
+    await db.delete('visits', where: 'id = ?', whereArgs: <Object?>[visit.id]);
+    for (final photo in visit.photos) {
+      await _safeDeleteFile(photo.filePath);
     }
-    await db.delete('visits', where: 'id = ?', whereArgs: <Object?>[id]);
   }
 
   Future<String> copyPhotoToAppStorage(String sourcePath, String photoId) async {
-    final dir = await getApplicationDocumentsDirectory();
-    final photosDir = Directory(p.join(dir.path, 'flatlens_photos'));
-    if (!await photosDir.exists()) {
-      await photosDir.create(recursive: true);
-    }
+    final dir = await photosDirectory();
     final ext = p.extension(sourcePath).isNotEmpty ? p.extension(sourcePath) : '.jpg';
-    final destPath = p.join(photosDir.path, '$photoId$ext');
-    final source = File(sourcePath);
-    if (await source.exists()) {
-      await source.copy(destPath);
-    }
+    final destPath = p.join(dir.path, '$photoId$ext');
+    await File(sourcePath).copy(destPath);
     return destPath;
   }
 
@@ -194,112 +186,86 @@ class VisitRepository {
     }
   }
 
+  /// Only deletes inside the app's own photo folder.
   Future<void> _safeDeleteFile(String path) async {
     try {
+      final dir = await photosDirectory();
+      if (!p.isWithin(dir.path, path)) return;
       final f = File(path);
-      if (await f.exists()) {
-        await f.delete();
-      }
+      if (await f.exists()) await f.delete();
     } catch (_) {
-      // Ignore cleanup errors on missing or external paths.
+      // A leftover file is harmless; the record is already gone.
     }
   }
 
-  Map<String, Object?> _visitToRow(FlatVisit v) {
-    return <String, Object?>{
-      'id': v.id,
-      'title': v.title,
-      'address': v.address,
-      'neighborhood': v.neighborhood,
-      'listing_url': v.listingUrl,
-      'created_at': v.createdAt.toIso8601String(),
-      'updated_at': v.updatedAt.toIso8601String(),
-      'area_sqm': v.areaSqm,
-      'rooms': v.rooms,
-      'floor': v.floor,
-      'has_elevator': v.hasElevator ? 1 : 0,
-      'commute_minutes': v.commuteMinutes,
-      'location_rating': v.locationRating,
-      'notes': v.notes,
-      'advertised_rent': v.advertisedRent,
-      'community_fees': v.communityFees,
-      'utilities_estimate': v.utilitiesEstimate,
-      'deposit_months': v.depositMonths,
-      'agency_fee': v.agencyFee,
-      'other_initial_costs': v.otherInitialCosts,
-      'latitude': v.latitude,
-      'longitude': v.longitude,
-      'facade_azimuth': v.facadeAzimuth,
-      'obstruction': v.obstruction.name,
-      'closed_avg_db': v.closedWindowAvgDb,
-      'closed_peak_db': v.closedWindowPeakDb,
-      'open_avg_db': v.openWindowAvgDb,
-      'open_peak_db': v.openWindowPeakDb,
-      'checklist_json': jsonEncode(v.checklist.map((k, r) => MapEntry(k, r.name))),
-    };
-  }
+  Map<String, Object?> _visitToRow(FlatVisit v) => <String, Object?>{
+        'id': v.id,
+        'title': v.title,
+        'created_at': v.createdAt.toIso8601String(),
+        'updated_at': v.updatedAt.toIso8601String(),
+        'status': v.status.name,
+        'is_favorite': v.isFavorite ? 1 : 0,
+        'appointment_at': v.appointmentAt?.toIso8601String(),
+        'data_json': jsonEncode(v.toJson(includePhotos: false)),
+      };
 
   FlatVisit _visitFromRow(Map<String, Object?> row, List<VisitPhoto> photos) {
-    final checklistRaw = jsonDecode((row['checklist_json'] as String?) ?? '{}');
-    final checklist = <String, CheckRating>{};
-    if (checklistRaw is Map) {
-      checklistRaw.forEach((k, v) {
-        if (k is String) {
-          checklist[k] = CheckRating.fromName(v?.toString());
-        }
-      });
-    }
-
-    return FlatVisit(
-      id: row['id'] as String,
-      title: row['title'] as String,
-      address: (row['address'] as String?) ?? '',
-      neighborhood: (row['neighborhood'] as String?) ?? '',
-      listingUrl: (row['listing_url'] as String?) ?? '',
-      createdAt: DateTime.tryParse((row['created_at'] as String?) ?? '') ?? DateTime.now(),
-      updatedAt: DateTime.tryParse((row['updated_at'] as String?) ?? '') ?? DateTime.now(),
-      areaSqm: (row['area_sqm'] as num?)?.toDouble() ?? 0,
-      rooms: (row['rooms'] as num?)?.toInt() ?? 2,
-      floor: (row['floor'] as num?)?.toInt() ?? 1,
-      hasElevator: ((row['has_elevator'] as int?) ?? 0) == 1,
-      commuteMinutes: (row['commute_minutes'] as num?)?.toInt() ?? 25,
-      locationRating: (row['location_rating'] as num?)?.toInt() ?? 3,
-      notes: (row['notes'] as String?) ?? '',
-      advertisedRent: (row['advertised_rent'] as num?)?.toDouble() ?? 0,
-      communityFees: (row['community_fees'] as num?)?.toDouble() ?? 0,
-      utilitiesEstimate: (row['utilities_estimate'] as num?)?.toDouble() ?? 0,
-      depositMonths: (row['deposit_months'] as num?)?.toDouble() ?? 1,
-      agencyFee: (row['agency_fee'] as num?)?.toDouble() ?? 0,
-      otherInitialCosts: (row['other_initial_costs'] as num?)?.toDouble() ?? 0,
-      latitude: (row['latitude'] as num?)?.toDouble() ?? 40.4168,
-      longitude: (row['longitude'] as num?)?.toDouble() ?? -3.7038,
-      facadeAzimuth: (row['facade_azimuth'] as num?)?.toDouble(),
-      obstruction: ObstructionLevel.fromName(row['obstruction'] as String?),
-      closedWindowAvgDb: (row['closed_avg_db'] as num?)?.toDouble(),
-      closedWindowPeakDb: (row['closed_peak_db'] as num?)?.toDouble(),
-      openWindowAvgDb: (row['open_avg_db'] as num?)?.toDouble(),
-      openWindowPeakDb: (row['open_peak_db'] as num?)?.toDouble(),
-      checklist: checklist,
-      photos: photos,
+    return FlatVisit.fromJson(
+      jsonDecode(row['data_json'] as String) as Map<String, dynamic>,
+      idOverride: row['id'] as String,
+      photosOverride: photos,
     );
   }
 
-  Map<String, Object?> _photoToRow(VisitPhoto p) {
-    return <String, Object?>{
-      'id': p.id,
-      'visit_id': p.visitId,
-      'file_path': p.filePath,
-      'tag': p.tag.name,
-      'note': p.note,
-      'captured_at': p.capturedAt.toIso8601String(),
-    };
+  FlatVisit _visitFromV1Row(Map<String, Object?> row) {
+    return FlatVisit.fromJson(<String, dynamic>{
+      'id': row['id'],
+      'title': row['title'],
+      'address': row['address'],
+      'neighborhood': row['neighborhood'],
+      'listingUrl': row['listing_url'],
+      'createdAt': row['created_at'],
+      'updatedAt': row['updated_at'],
+      'status': VisitStatus.visited.name,
+      'areaSqm': row['area_sqm'],
+      'hasElevator': row['has_elevator'] == 1,
+      'commuteMinutes': row['commute_minutes'],
+      'locationRating': row['location_rating'],
+      'notes': row['notes'],
+      'advertisedRent': row['advertised_rent'],
+      'communityFees': row['community_fees'],
+      'utilitiesEstimate': row['utilities_estimate'],
+      'depositMonths': row['deposit_months'],
+      'agencyFee': row['agency_fee'],
+      'otherInitialCosts': row['other_initial_costs'],
+      'latitude': row['latitude'],
+      'longitude': row['longitude'],
+      'facadeAzimuth': row['facade_azimuth'],
+      'obstruction': row['obstruction'],
+      'closedWindowAvgDb': row['closed_avg_db'],
+      'closedWindowPeakDb': row['closed_peak_db'],
+      'openWindowAvgDb': row['open_avg_db'],
+      'openWindowPeakDb': row['open_peak_db'],
+      'checklist': jsonDecode((row['checklist_json'] as String?) ?? '{}'),
+    });
   }
 
-  VisitPhoto _photoFromRow(Map<String, Object?> row) {
+  /// Only the file name is stored: iOS moves the app folder on every update,
+  /// which would break absolute paths.
+  Map<String, Object?> _photoToRow(VisitPhoto photo) => <String, Object?>{
+        'id': photo.id,
+        'visit_id': photo.visitId,
+        'file_path': p.basename(photo.filePath),
+        'tag': photo.tag.name,
+        'note': photo.note,
+        'captured_at': photo.capturedAt.toIso8601String(),
+      };
+
+  VisitPhoto _photoFromRow(Map<String, Object?> row, String photosDir) {
     return VisitPhoto(
       id: row['id'] as String,
       visitId: row['visit_id'] as String,
-      filePath: row['file_path'] as String,
+      filePath: p.join(photosDir, p.basename(row['file_path'] as String)),
       tag: PhotoTag.fromName(row['tag'] as String?),
       note: (row['note'] as String?) ?? '',
       capturedAt: DateTime.tryParse((row['captured_at'] as String?) ?? '') ?? DateTime.now(),

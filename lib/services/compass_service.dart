@@ -48,44 +48,46 @@ class CompassService {
   }
 
   void _processMagnetometer(double mx, double my, double mz) {
-    final normG = math.sqrt(_ax * _ax + _ay * _ay + _az * _az);
+    final heading = headingFrom(ax: _ax, ay: _ay, az: _az, mx: mx, my: my, mz: mz);
+    if (heading == null) return;
     final fieldStrength = math.sqrt(mx * mx + my * my + mz * mz);
-    final hasInterference = fieldStrength < 22.0 || fieldStrength > 68.0;
+    _emitSmoothed(heading, fieldStrength, fieldStrength < 22.0 || fieldStrength > 68.0);
+  }
 
-    if (normG > 1.0) {
-      final ax = _ax / normG;
-      final ay = _ay / normG;
-      final az = _az / normG;
+  /// Direction the phone points at, in degrees clockwise from magnetic north.
+  ///
+  /// Lying flat that is the top edge of the phone; held upright, as when
+  /// filming, it is what the rear camera sees. Inputs use the Android axes:
+  /// x to the right, y to the top edge, z out of the screen.
+  static double? headingFrom({
+    required double ax,
+    required double ay,
+    required double az,
+    required double mx,
+    required double my,
+    required double mz,
+  }) {
+    final normA = math.sqrt(ax * ax + ay * ay + az * az);
+    if (normA < 1.0) return null;
+    final gx = ax / normA, gy = ay / normA, gz = az / normA;
 
-      // Cross product H = M x A gives East vector.
-      final hx = my * az - mz * ay;
-      final hy = mz * ax - mx * az;
-      final hz = mx * ay - my * ax;
-      final normH = math.sqrt(hx * hx + hy * hy + hz * hz);
-      if (normH < 0.1) return;
+    // East = magnetic field x up.
+    var ex = my * gz - mz * gy;
+    var ey = mz * gx - mx * gz;
+    var ez = mx * gy - my * gx;
+    final normE = math.sqrt(ex * ex + ey * ey + ez * ez);
+    if (normE < 0.1) return null;
+    ex /= normE;
+    ey /= normE;
+    ez /= normE;
 
-      final invH = 1.0 / normH;
-      final hxn = hx * invH;
-      final hyn = hy * invH;
-      final hzn = hz * invH;
+    // North = up x east.
+    final ny = gz * ex - gx * ez;
+    final nz = gx * ey - gy * ex;
 
-      // North vector N = A x H
-      final nx = ay * hzn - az * hyn;
-      final ny = az * hxn - ax * hzn;
-      // Project device top axis onto horizontal East/North frame.
-      final degRaw = (math.atan2(hyn, ny) * 180.0 / math.pi + 360.0) % 360.0;
-      // Blend upright/flat stability using standard horizontal projection when nearly upright.
-      final upright = az.abs() < 0.5;
-      final deg = upright
-          ? (math.atan2(hxn, nx) * 180.0 / math.pi + 360.0) % 360.0
-          : degRaw;
-      _emitSmoothed(deg, fieldStrength, hasInterference);
-      return;
-    }
-
-    final azimuthRad = math.atan2(-mx, my);
-    final deg = (azimuthRad * 180.0 / math.pi + 360.0) % 360.0;
-    _emitSmoothed(deg, fieldStrength, hasInterference);
+    final upright = gz.abs() < 0.7;
+    final radians = upright ? math.atan2(-ez, -nz) : math.atan2(ey, ny);
+    return (radians * 180.0 / math.pi + 360.0) % 360.0;
   }
 
   void _emitSmoothed(double rawDegrees, double fieldStrength, bool hasInterference) {

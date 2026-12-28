@@ -2,6 +2,13 @@
 
 **Offline-first apartment visit inspector for big cities** — built with **Flutter** for Android & iOS with zero paid services, zero accounts, and zero trackers.
 
+<p>
+  <img src="docs/screens/lista.png" width="24%" alt="Visits">
+  <img src="docs/screens/ficha.png" width="24%" alt="Flat summary, blueprint theme">
+  <img src="docs/screens/visor.png" width="24%" alt="Solar visor">
+  <img src="docs/screens/comparar.png" width="24%" alt="Comparator">
+</p>
+
 ## Why FlatLens?
 Most urban housing tools are either basic checklists, locked behind subscriptions (e.g. solar trackers), full of ads (e.g. sound meters), or rely on cloud accounts. FlatLens combines four practical visit instruments into a clean, architectural offline app:
 

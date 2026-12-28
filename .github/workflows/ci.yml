@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [ main ]
 
+permissions:
+  contents: write
+
 jobs:
   verify-and-build:
     runs-on: ubuntu-latest
@@ -38,11 +41,25 @@ jobs:
       - name: Run tests
         run: flutter test
 
-      - name: Build Android debug APK
-        run: flutter build apk --debug
+      - name: Build Android release APK
+        run: flutter build apk --release
 
-      - name: Upload debug APK artifact
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v7
         with:
-          name: flatlens-debug-apk
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          name: flatlens-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Publish Release APK
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk FlatLens.apk
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            gh release upload v1.0.0 FlatLens.apk --clobber
+          else
+            gh release create v1.0.0 FlatLens.apk \
+              --title "FlatLens v1.0.0" \
+              --notes "FlatLens Android APK (release build). 100% offline, 6 languages (EN, ES, FR, DE, IT, PT): solar visor, noise meter, tagged photos, deposit handover PDF, real cost calculator & radar comparator."
+          fi

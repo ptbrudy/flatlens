@@ -16,12 +16,11 @@ import '../models/visit.dart';
 class FlatLensFile {
   FlatLensFile._({
     required this.isBackup,
-    required List<Map<String, dynamic>> visits,
-    required Map<String, ArchiveFile> files,
+    required this._visits,
+    required this._files,
     this.settings,
     this.checklist = const <ChecklistItem>[],
-  })  : _visits = visits,
-        _files = files;
+  });
 
   final bool isBackup;
 

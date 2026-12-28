@@ -263,10 +263,6 @@ class _SolarDialPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _SolarDialPainter oldDelegate) {
-    return oldDelegate.analysis.facadeAzimuth != analysis.facadeAzimuth ||
-        oldDelegate.analysis.obstruction != analysis.obstruction ||
-        oldDelegate.analysis.latitude != analysis.latitude ||
-        oldDelegate.otherFacades != otherFacades ||
-        oldDelegate.amber != amber;
+    return oldDelegate.analysis != analysis || oldDelegate.amber != amber;
   }
 }

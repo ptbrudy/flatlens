@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 import '../core/l10n_helpers.dart';
+import '../core/number_input.dart';
 import '../core/solar_engine.dart';
 import '../l10n/app_localizations.dart';
 import '../models/visit.dart';
@@ -384,7 +385,7 @@ class _SeasonBlock extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             Text(
-              '${day.hours.toStringAsFixed(1)} h',
+              Figures.hours(day.hours),
               style: AppTheme.metricStyle(context, fontSize: 20),
             ),
           ],

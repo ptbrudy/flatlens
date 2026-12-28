@@ -68,15 +68,18 @@ class VisitCockpitScreen extends StatelessWidget {
                   onPressed: () =>
                       controller.upsertVisit(visit.copyWith(isFavorite: !visit.isFavorite)),
                 ),
-                IconButton(
-                  tooltip: l10n.shareExport,
-                  icon: const Icon(Icons.ios_share_rounded),
-                  onPressed: () => showShareSheet(context, visit, controller.settings),
-                ),
-                IconButton(
-                  tooltip: l10n.deleteVisit,
-                  icon: const Icon(Icons.delete_outline_rounded),
-                  onPressed: () => _delete(context, visit),
+                PopupMenuButton<VoidCallback>(
+                  onSelected: (action) => action(),
+                  itemBuilder: (_) => <PopupMenuEntry<VoidCallback>>[
+                    PopupMenuItem<VoidCallback>(
+                      value: () => showShareSheet(context, visit, controller.settings),
+                      child: Text(l10n.shareExport),
+                    ),
+                    PopupMenuItem<VoidCallback>(
+                      value: () => _delete(context, visit),
+                      child: Text(l10n.deleteVisit),
+                    ),
+                  ],
                 ),
               ],
               bottom: TabBar(
@@ -636,7 +639,7 @@ class SunRow extends StatelessWidget {
         SizedBox(
           width: 58,
           child: Text(
-            '${day.hours.toStringAsFixed(1)} h',
+            Figures.hours(day.hours),
             textAlign: TextAlign.right,
             style: AppTheme.metricStyle(context, fontSize: 15.5),
           ),
@@ -906,6 +909,7 @@ class _CostBar extends StatelessWidget {
         SizedBox(
           height: 14,
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               for (final (index, part) in parts.indexed) ...<Widget>[
                 if (index > 0) const SizedBox(width: 2),

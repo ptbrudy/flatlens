@@ -9,6 +9,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:share_plus/share_plus.dart';
 
+import '../core/number_input.dart';
 import '../core/scoring_engine.dart';
 import '../core/solar_engine.dart';
 import '../models/app_settings.dart';
@@ -204,13 +205,13 @@ class PdfExportService {
                         pw.SizedBox(height: 4),
                         pw.Text(
                           _pdfSafe(
-                            '$summerLabel: ${solar.summerHours.toStringAsFixed(1)} h ${solar.summer.ranges.isEmpty ? '' : '(${solar.summer.ranges.map((r) => r.formatted).join(', ')})'}',
+                            '$summerLabel: ${Figures.hours(solar.summerHours)} ${solar.summer.ranges.isEmpty ? '' : '(${solar.summer.ranges.map((r) => r.formatted).join(', ')})'}',
                           ),
                           style: pw.TextStyle(fontSize: 9.5, color: _ink),
                         ),
                         pw.Text(
                           _pdfSafe(
-                            '$winterLabel: ${solar.winterHours.toStringAsFixed(1)} h ${solar.winter.ranges.isEmpty ? '' : '(${solar.winter.ranges.map((r) => r.formatted).join(', ')})'}',
+                            '$winterLabel: ${Figures.hours(solar.winterHours)} ${solar.winter.ranges.isEmpty ? '' : '(${solar.winter.ranges.map((r) => r.formatted).join(', ')})'}',
                           ),
                           style: pw.TextStyle(fontSize: 9.5, color: _ink),
                         ),

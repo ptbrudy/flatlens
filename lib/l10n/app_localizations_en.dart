@@ -40,7 +40,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emptyTitle => 'Inspect every flat with precision';
 
   @override
-  String get emptySubtitle => 'Track sunlight, street noise, real monthly cost, and move-in photos — 100% offline, zero accounts.';
+  String get emptySubtitle =>
+      'Track sunlight, street noise, real monthly cost, and move-in photos — 100% offline, zero accounts.';
 
   @override
   String get startFirstVisit => 'Start First Visit';
@@ -52,7 +53,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteVisit => 'Delete Visit';
 
   @override
-  String get deleteVisitConfirm => 'Delete this flat and all of its local photos?';
+  String get deleteVisitConfirm =>
+      'Delete this flat and all of its local photos?';
 
   @override
   String get cancel => 'Cancel';
@@ -73,19 +75,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportPdfTitle => 'Inspection Report (PDF)';
 
   @override
-  String get exportPdfSubtitle => 'Full summary with scores, solar, noise, costs & photos';
+  String get exportPdfSubtitle =>
+      'Full summary with scores, solar, noise, costs & photos';
 
   @override
   String get exportDepositTitle => 'Deposit Handover (PDF)';
 
   @override
-  String get exportDepositSubtitle => 'Timestamped defect & meter photos for deposit protection';
+  String get exportDepositSubtitle =>
+      'Timestamped defect & meter photos for deposit protection';
 
   @override
   String get exportPackageTitle => 'Share .flatlens Package';
 
   @override
-  String get exportPackageSubtitle => 'Send data + photos to your partner or roommate offline';
+  String get exportPackageSubtitle =>
+      'Send data + photos to your partner or roommate offline';
 
   @override
   String get importPackageTitle => 'Import .flatlens Package';
@@ -100,7 +105,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importError => 'Could not import this file';
 
   @override
-  String get noDefectsForHandover => 'No defect or utility meter photos recorded yet.';
+  String get noDefectsForHandover =>
+      'No defect or utility meter photos recorded yet.';
 
   @override
   String get scoreLabel => 'Score';
@@ -145,7 +151,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get solarVisorTitle => 'Solar Visor';
 
   @override
-  String get solarHint => 'Point the phone at the window, or turn the dial with your finger';
+  String get solarHint =>
+      'Point the phone at the window, or turn the dial with your finger';
 
   @override
   String get followCompass => 'Live Compass';
@@ -154,7 +161,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get manualDial => 'Manual Dial';
 
   @override
-  String get magneticWarning => 'Magnetic interference detected indoors — drag dial manually for accuracy.';
+  String get magneticWarning =>
+      'Magnetic interference detected indoors — drag dial manually for accuracy.';
 
   @override
   String get obstructionLabel => 'Outside View';
@@ -196,7 +204,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noiseMeterTitle => 'Silence Meter';
 
   @override
-  String get noiseDisclaimer => 'Relative visit-to-visit measurement only. Phone microphones are not calibrated legal sound meters.';
+  String get noiseDisclaimer =>
+      'Relative visit-to-visit measurement only. Phone microphones are not calibrated legal sound meters.';
 
   @override
   String get windowClosed => 'Window Closed';
@@ -220,7 +229,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get manualDbOverride => 'Manual dB adjustment';
 
   @override
-  String get micPermissionDenied => 'Microphone permission denied. Use manual slider below or enable it in settings.';
+  String get micPermissionDenied =>
+      'Microphone permission denied. Use manual slider below or enable it in settings.';
 
   @override
   String get noiseQuiet => 'Very quiet';
@@ -268,10 +278,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tagView => 'View';
 
   @override
-  String get photoNoteHint => 'Add a note (e.g. crack near window frame, damp spot)...';
+  String get photoNoteHint =>
+      'Add a note (e.g. crack near window frame, damp spot)...';
 
   @override
-  String get noPhotosYet => 'Capture tagged photos on the fly during your visit.';
+  String get noPhotosYet =>
+      'Capture tagged photos on the fly during your visit.';
 
   @override
   String get defectsShort => 'defects';
@@ -292,7 +304,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get neighborhoodLabel => 'Neighborhood';
 
   @override
-  String get listingUrlLabel => 'Listing URL (Idealista, ImmoScout, Rightmove...)';
+  String get listingUrlLabel =>
+      'Listing URL (Idealista, ImmoScout, Rightmove...)';
 
   @override
   String get openListing => 'Open Listing';
@@ -397,7 +410,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get compareTitle => 'Compare flats';
 
   @override
-  String get compareEmpty => 'Add at least 2 flats to compare them side by side on the radar chart.';
+  String get compareEmpty =>
+      'Add at least 2 flats to compare them side by side on the radar chart.';
 
   @override
   String get selectUpToThree => 'Select up to 3 flats';
@@ -451,7 +465,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privacyBadgeTitle => '100% Offline · Zero Accounts';
 
   @override
-  String get privacyBadgeSubtitle => 'All visits, decibel tests, solar calculations, and photos stay solely on your device.';
+  String get privacyBadgeSubtitle =>
+      'All visits, decibel tests, solar calculations, and photos stay solely on your device.';
 
   @override
   String get perMonthShort => '/mo';
@@ -517,10 +532,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderDay => '1 day before';
 
   @override
-  String get reminderPast => 'That reminder time has already passed, so you will not be notified.';
+  String get reminderPast =>
+      'That reminder time has already passed, so you will not be notified.';
 
   @override
-  String get notificationsDenied => 'Notifications are off. Turn them on in system settings to get reminders.';
+  String get notificationsDenied =>
+      'Notifications are off. Turn them on in system settings to get reminders.';
 
   @override
   String notificationBody(String time) {
@@ -566,34 +583,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get guidedArrival => 'The street and the building';
 
   @override
-  String get guidedArrivalHint => 'Look around before you go in. What would coming home at night feel like?';
+  String get guidedArrivalHint =>
+      'Look around before you go in. What would coming home at night feel like?';
 
   @override
   String get guidedCondition => 'Condition of the flat';
 
   @override
-  String get guidedConditionHint => 'Open taps, move blinds, look behind furniture.';
+  String get guidedConditionHint =>
+      'Open taps, move blinds, look behind furniture.';
 
   @override
   String get guidedLight => 'Sun through the windows';
 
   @override
-  String get guidedLightHint => 'Stand at each main window and point the phone outside.';
+  String get guidedLightHint =>
+      'Stand at each main window and point the phone outside.';
 
   @override
   String get guidedNoise => 'Noise';
 
   @override
-  String get guidedNoiseHint => 'Ask for silence for ten seconds: once with the window closed, once open.';
+  String get guidedNoiseHint =>
+      'Ask for silence for ten seconds: once with the window closed, once open.';
 
   @override
   String get guidedPhotos => 'Photos';
 
   @override
-  String get guidedPhotosHint => 'Photograph every room, every defect and every meter.';
+  String get guidedPhotosHint =>
+      'Photograph every room, every defect and every meter.';
 
   @override
-  String get guidedQuestionsHint => 'Ask now. It is harder to get answers by message later.';
+  String get guidedQuestionsHint =>
+      'Ask now. It is harder to get answers by message later.';
 
   @override
   String get guidedVerdict => 'First impression';
@@ -620,7 +643,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get qDeposit => 'How much is the deposit, and when is it returned?';
 
   @override
-  String get qDuration => 'How long is the contract, and how can I leave early?';
+  String get qDuration =>
+      'How long is the contract, and how can I leave early?';
 
   @override
   String get qPriceUpdate => 'How will the rent go up each year?';
@@ -662,7 +686,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checklistEdit => 'Edit checklist';
 
   @override
-  String get checklistEditHint => 'Choose what to check in every flat. Hidden points do not count towards the score.';
+  String get checklistEditHint =>
+      'Choose what to check in every flat. Hidden points do not count towards the score.';
 
   @override
   String get checklistAddHint => 'New point to check';
@@ -688,7 +713,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sunNone => 'No direct sun';
 
   @override
-  String get clockNote => 'Local clock time, daylight saving included. Neighbouring buildings are an estimate.';
+  String get clockNote =>
+      'Local clock time, daylight saving included. Neighbouring buildings are an estimate.';
 
   @override
   String get slotLabel => 'Time of day';
@@ -706,7 +732,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get slotNight => 'Night';
 
   @override
-  String get slotWorstNote => 'The noisiest time of day is the one that counts for the score.';
+  String get slotWorstNote =>
+      'The noisiest time of day is the one that counts for the score.';
 
   @override
   String get clearReading => 'Delete this reading';
@@ -718,7 +745,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupExport => 'Create backup';
 
   @override
-  String get backupExportHint => 'One file with every flat, photo and setting. Keep it outside this phone.';
+  String get backupExportHint =>
+      'One file with every flat, photo and setting. Keep it outside this phone.';
 
   @override
   String get backupRestore => 'Restore backup';
@@ -738,16 +766,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupRestored => 'Backup restored';
 
   @override
-  String get storageError => 'Could not save. Free up space on the phone and try again.';
+  String get storageError =>
+      'Could not save. Free up space on the phone and try again.';
 
   @override
-  String get loadError => 'Your flats could not be opened. Close the app and open it again before adding anything.';
+  String get loadError =>
+      'Your flats could not be opened. Close the app and open it again before adding anything.';
 
   @override
   String get exportError => 'Could not create the file. Try again.';
 
   @override
-  String get photoError => 'Could not add the photo. Check the camera and photo permissions.';
+  String get photoError =>
+      'Could not add the photo. Check the camera and photo permissions.';
 
   @override
   String get photoMissing => 'Photo file not available';

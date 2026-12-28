@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/number_input.dart';
 import 'visit.dart';
 
 class ScoreWeights {
@@ -126,10 +127,10 @@ class AppSettings {
   String get areaUnitLabel => useSqFt ? 'sq ft' : 'm²';
 
   String formatArea(double areaSqm, {int decimals = 0}) =>
-      '${displayArea(areaSqm).toStringAsFixed(decimals)} $areaUnitLabel';
+      '${Figures.format(displayArea(areaSqm), decimals: decimals)} $areaUnitLabel';
 
   String formatMoney(double amount, {int decimals = 0}) {
-    final rounded = amount.toStringAsFixed(decimals);
+    final rounded = Figures.format(amount, decimals: decimals);
     if (currencySymbol == 'CHF') {
       return '$rounded CHF';
     }

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/l10n_helpers.dart';
+import '../core/number_input.dart';
 import '../core/scoring_engine.dart';
 import '../core/solar_engine.dart';
 import '../l10n/app_localizations.dart';
@@ -339,7 +340,7 @@ class _CompareScreenState extends State<CompareScreen> {
                           final solar = SolarEngine.forVisit(e.visit);
                           if (solar == null) return '—';
                           final directions = solar.directions.map(l10n.direction).join(', ');
-                          return '${solar.winterHours.toStringAsFixed(1)} h ($directions)';
+                          return '${Figures.hours(solar.winterHours)} ($directions)';
                         }).toList(),
                       ),
                       _specRow(

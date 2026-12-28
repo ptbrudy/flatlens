@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/l10n_helpers.dart';
+import '../core/number_input.dart';
 import '../core/scoring_engine.dart';
 import '../core/solar_engine.dart';
 import '../l10n/app_localizations.dart';
@@ -524,7 +525,7 @@ class _VisitCard extends StatelessWidget {
                 SunStrip(
                   day: solar.today,
                   height: 10,
-                  semanticLabel: '${l10n.todaySun}: ${solar.todayHours.toStringAsFixed(1)} h',
+                  semanticLabel: '${l10n.todaySun}: ${Figures.hours(solar.todayHours)}',
                 ),
             ],
           ),

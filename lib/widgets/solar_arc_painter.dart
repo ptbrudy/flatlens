@@ -239,21 +239,25 @@ class _SolarDialPainter extends CustomPainter {
     double strokeWidth,
   ) {
     final dimPaint = Paint()
-      ..color = muted.withValues(alpha: 0.22)
-      ..strokeWidth = strokeWidth * 0.65
-      ..strokeCap = StrokeCap.round;
+      ..color = muted.withValues(alpha: 0.45)
+      ..strokeWidth = strokeWidth * 0.4
+      ..strokeCap = StrokeCap.butt;
     final hitPaint = Paint()
       ..color = activeColor
       ..strokeWidth = strokeWidth
       ..strokeCap = StrokeCap.round;
 
-    for (final pt in points) {
+    Offset at(SolarPoint pt) {
       final rad = _azToCanvasRad(pt.azimuthDegrees);
-      final pos = Offset(
+      return Offset(
         center.dx + math.cos(rad) * radius,
         center.dy + math.sin(rad) * radius,
       );
-      canvas.drawCircle(pos, pt.hitsWindow ? strokeWidth * 0.52 : strokeWidth * 0.28, pt.hitsWindow ? hitPaint : dimPaint);
+    }
+
+    for (int i = 1; i < points.length; i++) {
+      final lit = points[i - 1].hitsWindow && points[i].hitsWindow;
+      canvas.drawLine(at(points[i - 1]), at(points[i]), lit ? hitPaint : dimPaint);
     }
   }
 

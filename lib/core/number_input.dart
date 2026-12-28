@@ -1,3 +1,21 @@
+import 'package:intl/intl.dart';
+
+/// Shows figures with the separators of the app's language.
+class Figures {
+  /// Set by the controller whenever the language changes.
+  static String locale = 'en';
+
+  static String format(double value, {int decimals = 0}) {
+    final formatter = NumberFormat.decimalPattern(locale)
+      ..minimumFractionDigits = decimals
+      ..maximumFractionDigits = decimals;
+    // The narrow space French uses is missing from the app's typeface.
+    return formatter.format(value).replaceAll('\u202F', '\u00A0');
+  }
+
+  static String hours(double value) => '${format(value, decimals: 1)} h';
+}
+
 /// Reads a number the way people type it: "1200", "1.200", "1,200", "95,50".
 ///
 /// A single separator followed by exactly three digits means thousands, so

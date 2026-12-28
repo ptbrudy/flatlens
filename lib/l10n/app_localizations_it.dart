@@ -40,7 +40,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get emptyTitle => 'Ispeziona ogni casa con precisione';
 
   @override
-  String get emptySubtitle => 'Ore di sole, rumore reale, costo mensile e foto per la cauzione — 100 % offline, senza account.';
+  String get emptySubtitle =>
+      'Ore di sole, rumore reale, costo mensile e foto per la cauzione — 100 % offline, senza account.';
 
   @override
   String get startFirstVisit => 'Inizia la prima visita';
@@ -52,7 +53,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get deleteVisit => 'Elimina visita';
 
   @override
-  String get deleteVisitConfirm => 'Eliminare questo appartamento e tutte le foto locali?';
+  String get deleteVisitConfirm =>
+      'Eliminare questo appartamento e tutte le foto locali?';
 
   @override
   String get cancel => 'Annulla';
@@ -73,25 +75,29 @@ class AppLocalizationsIt extends AppLocalizations {
   String get exportPdfTitle => 'Report visita (PDF)';
 
   @override
-  String get exportPdfSubtitle => 'Riepilogo completo con punteggi, sole, rumore, costi e foto';
+  String get exportPdfSubtitle =>
+      'Riepilogo completo con punteggi, sole, rumore, costi e foto';
 
   @override
   String get exportDepositTitle => 'Verbale cauzione (PDF)';
 
   @override
-  String get exportDepositSubtitle => 'Foto di difetti e contatori con data e ora';
+  String get exportDepositSubtitle =>
+      'Foto di difetti e contatori con data e ora';
 
   @override
   String get exportPackageTitle => 'Condividi pacchetto .flatlens';
 
   @override
-  String get exportPackageSubtitle => 'Invia dati e foto offline al partner o coinquilino';
+  String get exportPackageSubtitle =>
+      'Invia dati e foto offline al partner o coinquilino';
 
   @override
   String get importPackageTitle => 'Importa pacchetto .flatlens';
 
   @override
-  String get importPackageSubtitle => 'Aggiungi una casa condivisa da un altro telefono';
+  String get importPackageSubtitle =>
+      'Aggiungi una casa condivisa da un altro telefono';
 
   @override
   String get packageImported => 'Casa importata nelle tue visite';
@@ -100,7 +106,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get importError => 'Impossibile importare questo file';
 
   @override
-  String get noDefectsForHandover => 'Nessuna foto di difetti o contatori registrata.';
+  String get noDefectsForHandover =>
+      'Nessuna foto di difetti o contatori registrata.';
 
   @override
   String get scoreLabel => 'Voto';
@@ -145,7 +152,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get solarVisorTitle => 'Visore solare';
 
   @override
-  String get solarHint => 'Punta il telefono verso la finestra o ruota il quadrante';
+  String get solarHint =>
+      'Punta il telefono verso la finestra o ruota il quadrante';
 
   @override
   String get followCompass => 'Bussola live';
@@ -154,7 +162,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get manualDial => 'Manuale';
 
   @override
-  String get magneticWarning => 'Interferenza magnetica rilevata — ruota il quadrante manualmente.';
+  String get magneticWarning =>
+      'Interferenza magnetica rilevata — ruota il quadrante manualmente.';
 
   @override
   String get obstructionLabel => 'Affaccio';
@@ -196,7 +205,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get noiseMeterTitle => 'Misuratore di silenzio';
 
   @override
-  String get noiseDisclaimer => 'Misurazione relativa per confrontare le visite. Non sostituisce un fonometro omologato.';
+  String get noiseDisclaimer =>
+      'Misurazione relativa per confrontare le visite. Non sostituisce un fonometro omologato.';
 
   @override
   String get windowClosed => 'Finestra chiusa';
@@ -220,7 +230,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get manualDbOverride => 'Regolazione manuale dB';
 
   @override
-  String get micPermissionDenied => 'Microfono negato. Usa il cursore manuale o abilitalo nelle impostazioni.';
+  String get micPermissionDenied =>
+      'Microfono negato. Usa il cursore manuale o abilitalo nelle impostazioni.';
 
   @override
   String get noiseQuiet => 'Molto silenzioso';
@@ -268,10 +279,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get tagView => 'Vista';
 
   @override
-  String get photoNoteHint => 'Aggiungi nota (es. macchia di umidità, graffio)...';
+  String get photoNoteHint =>
+      'Aggiungi nota (es. macchia di umidità, graffio)...';
 
   @override
-  String get noPhotosYet => 'Scatta foto ordinate per categoria durante la visita.';
+  String get noPhotosYet =>
+      'Scatta foto ordinate per categoria durante la visita.';
 
   @override
   String get defectsShort => 'difetti';
@@ -397,7 +410,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get compareTitle => 'Confronta case';
 
   @override
-  String get compareEmpty => 'Aggiungi almeno 2 case per confrontarle sul grafico radar.';
+  String get compareEmpty =>
+      'Aggiungi almeno 2 case per confrontarle sul grafico radar.';
 
   @override
   String get selectUpToThree => 'Seleziona fino a 3 case';
@@ -451,7 +465,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get privacyBadgeTitle => '100 % Offline · Zero account';
 
   @override
-  String get privacyBadgeSubtitle => 'Visite, misure audio, calcoli solari e foto restano esclusivamente sul tuo telefono.';
+  String get privacyBadgeSubtitle =>
+      'Visite, misure audio, calcoli solari e foto restano esclusivamente sul tuo telefono.';
 
   @override
   String get perMonthShort => '/mese';
@@ -481,7 +496,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get favoriteRemove => 'Rimuovi dai preferiti';
 
   @override
-  String get noResults => 'Nessuna casa corrisponde. Togli la ricerca o i filtri.';
+  String get noResults =>
+      'Nessuna casa corrisponde. Togli la ricerca o i filtri.';
 
   @override
   String get clearFilters => 'Togli i filtri';
@@ -517,10 +533,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get reminderDay => '1 giorno prima';
 
   @override
-  String get reminderPast => 'L’ora di questo promemoria è già passata: non riceverai avvisi.';
+  String get reminderPast =>
+      'L’ora di questo promemoria è già passata: non riceverai avvisi.';
 
   @override
-  String get notificationsDenied => 'Le notifiche sono disattivate. Attivale nelle impostazioni del telefono.';
+  String get notificationsDenied =>
+      'Le notifiche sono disattivate. Attivale nelle impostazioni del telefono.';
 
   @override
   String notificationBody(String time) {
@@ -566,34 +584,40 @@ class AppLocalizationsIt extends AppLocalizations {
   String get guidedArrival => 'La strada e il palazzo';
 
   @override
-  String get guidedArrivalHint => 'Guardati intorno prima di entrare. Com’è tornare qui di notte?';
+  String get guidedArrivalHint =>
+      'Guardati intorno prima di entrare. Com’è tornare qui di notte?';
 
   @override
   String get guidedCondition => 'Stato della casa';
 
   @override
-  String get guidedConditionHint => 'Apri i rubinetti, muovi le tapparelle, guarda dietro i mobili.';
+  String get guidedConditionHint =>
+      'Apri i rubinetti, muovi le tapparelle, guarda dietro i mobili.';
 
   @override
   String get guidedLight => 'Sole dalle finestre';
 
   @override
-  String get guidedLightHint => 'Mettiti a ogni finestra principale e punta il telefono verso l’esterno.';
+  String get guidedLightHint =>
+      'Mettiti a ogni finestra principale e punta il telefono verso l’esterno.';
 
   @override
   String get guidedNoise => 'Rumore';
 
   @override
-  String get guidedNoiseHint => 'Chiedi dieci secondi di silenzio: una volta a finestra chiusa, una aperta.';
+  String get guidedNoiseHint =>
+      'Chiedi dieci secondi di silenzio: una volta a finestra chiusa, una aperta.';
 
   @override
   String get guidedPhotos => 'Foto';
 
   @override
-  String get guidedPhotosHint => 'Fotografa ogni stanza, ogni difetto e ogni contatore.';
+  String get guidedPhotosHint =>
+      'Fotografa ogni stanza, ogni difetto e ogni contatore.';
 
   @override
-  String get guidedQuestionsHint => 'Chiedi adesso. Dopo, per messaggio, è più difficile avere risposte.';
+  String get guidedQuestionsHint =>
+      'Chiedi adesso. Dopo, per messaggio, è più difficile avere risposte.';
 
   @override
   String get guidedVerdict => 'Prima impressione';
@@ -617,10 +641,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get qIncluded => 'Quali spese sono incluse nell’affitto?';
 
   @override
-  String get qDeposit => 'A quanto ammonta la cauzione e quando viene restituita?';
+  String get qDeposit =>
+      'A quanto ammonta la cauzione e quando viene restituita?';
 
   @override
-  String get qDuration => 'Quanto dura il contratto e come posso recedere prima?';
+  String get qDuration =>
+      'Quanto dura il contratto e come posso recedere prima?';
 
   @override
   String get qPriceUpdate => 'Come viene aggiornato l’affitto ogni anno?';
@@ -662,7 +688,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get checklistEdit => 'Modifica checklist';
 
   @override
-  String get checklistEditHint => 'Scegli cosa controllare in ogni casa. I punti nascosti non contano nel voto.';
+  String get checklistEditHint =>
+      'Scegli cosa controllare in ogni casa. I punti nascosti non contano nel voto.';
 
   @override
   String get checklistAddHint => 'Nuovo punto da controllare';
@@ -688,7 +715,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get sunNone => 'Nessun sole diretto';
 
   @override
-  String get clockNote => 'Ora locale, ora legale inclusa. Gli edifici vicini sono una stima.';
+  String get clockNote =>
+      'Ora locale, ora legale inclusa. Gli edifici vicini sono una stima.';
 
   @override
   String get slotLabel => 'Fascia oraria';
@@ -718,7 +746,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get backupExport => 'Crea backup';
 
   @override
-  String get backupExportHint => 'Un file con tutte le case, foto e impostazioni. Conservalo fuori da questo telefono.';
+  String get backupExportHint =>
+      'Un file con tutte le case, foto e impostazioni. Conservalo fuori da questo telefono.';
 
   @override
   String get backupRestore => 'Ripristina backup';
@@ -738,16 +767,19 @@ class AppLocalizationsIt extends AppLocalizations {
   String get backupRestored => 'Backup ripristinato';
 
   @override
-  String get storageError => 'Salvataggio non riuscito. Libera spazio sul telefono e riprova.';
+  String get storageError =>
+      'Salvataggio non riuscito. Libera spazio sul telefono e riprova.';
 
   @override
-  String get loadError => 'Impossibile aprire le tue case. Chiudi e riapri l’app prima di aggiungere altro.';
+  String get loadError =>
+      'Impossibile aprire le tue case. Chiudi e riapri l’app prima di aggiungere altro.';
 
   @override
   String get exportError => 'Impossibile creare il file. Riprova.';
 
   @override
-  String get photoError => 'Impossibile aggiungere la foto. Controlla i permessi.';
+  String get photoError =>
+      'Impossibile aggiungere la foto. Controlla i permessi.';
 
   @override
   String get photoMissing => 'File della foto non disponibile';

@@ -67,7 +67,7 @@ class _RadarChartPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (axes.length < 3) return;
     final center = Offset(size.width / 2, size.height / 2);
-    final radius = math.min(size.width, size.height) / 2 - 42;
+    final radius = math.min(size.width, size.height) / 2 - 34;
     final n = axes.length;
 
     Offset pointFor(int idx, double fraction) {
@@ -116,7 +116,14 @@ class _RadarChartPainter extends CustomPainter {
         ),
         textDirection: TextDirection.ltr,
       )..layout();
-      tp.paint(canvas, Offset(labelPos.dx - tp.width / 2, labelPos.dy - tp.height / 2));
+      // Side labels grow outwards, so they never cover the chart.
+      final side = labelPos.dx - center.dx;
+      final dx = side.abs() < radius * 0.8
+          ? labelPos.dx - tp.width / 2
+          : side > 0
+              ? outer.dx + 8
+              : outer.dx - 8 - tp.width;
+      tp.paint(canvas, Offset(dx, labelPos.dy - tp.height / 2));
     }
 
     // Data polygons

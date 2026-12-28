@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
+import '../core/number_input.dart';
 import '../core/solar_engine.dart';
 import '../data/sample_visits.dart';
 import '../data/settings_repository.dart';
@@ -54,6 +55,7 @@ class AppController extends ChangeNotifier {
     } catch (_) {
       _settings = const AppSettings();
     }
+    Figures.locale = _l10n().localeName;
     try {
       _visits = await _visitRepo.getAllVisits();
     } catch (error, stack) {
@@ -301,6 +303,7 @@ class AppController extends ChangeNotifier {
 
   Future<void> updateSettings(AppSettings updated) async {
     _settings = updated;
+    Figures.locale = _l10n().localeName;
     notifyListeners();
     await _guard(() => _settingsRepo.save(updated));
   }

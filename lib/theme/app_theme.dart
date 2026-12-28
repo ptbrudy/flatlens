@@ -175,12 +175,14 @@ class AppTheme {
         showCheckmark: false,
         side: BorderSide(color: line),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-        labelStyle: WidgetStateTextStyle.resolveWith(
-          (states) => TextStyle(
-            fontFamily: fontFamily,
-            fontSize: 13.5,
-            fontWeight: FontWeight.w600,
-            color: states.contains(WidgetState.selected) ? scheme.onPrimary : scheme.onSurface,
+        // Chips resolve the colour by state, but not a whole stateful style.
+        labelStyle: TextStyle(
+          fontFamily: fontFamily,
+          fontSize: 13.5,
+          fontWeight: FontWeight.w600,
+          color: WidgetStateColor.resolveWith(
+            (states) =>
+                states.contains(WidgetState.selected) ? scheme.onPrimary : scheme.onSurface,
           ),
         ),
       ),

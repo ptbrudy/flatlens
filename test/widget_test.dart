@@ -111,7 +111,11 @@ void main() {
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull, reason: '$code $icon');
         }
-        await tester.tap(find.text(title).last);
+        // The banner for the next appointment is always at the top.
+        final banner = find.textContaining(title).first;
+        await tester.ensureVisible(banner);
+        await tester.pumpAndSettle();
+        await tester.tap(banner);
         await tester.pumpAndSettle();
         for (int i = 0; i < 4; i++) {
           await tester.tap(find.byType(Tab).at(i));

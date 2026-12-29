@@ -12,8 +12,9 @@ class RadarSeries {
   });
 
   final String label;
-  /// 5 normalized values in 0..100.
-  final List<double> values;
+
+  /// One value per axis in 0..100; null if that area is not measured.
+  final List<double?> values;
   final Color color;
 }
 
@@ -38,7 +39,7 @@ class RadarChart extends StatelessWidget {
         painter: _RadarChartPainter(
           axes: axes,
           series: series,
-          border: FlatLensColors.borderOf(context),
+          border: FlatLensColors.lineOf(context),
           ink: Theme.of(context).colorScheme.onSurface,
           muted: FlatLensColors.mutedOf(context),
         ),
@@ -66,7 +67,7 @@ class _RadarChartPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (axes.length < 3) return;
     final center = Offset(size.width / 2, size.height / 2);
-    final radius = math.min(size.width, size.height) / 2 - 42;
+    final radius = math.min(size.width, size.height) / 2 - 34;
     final n = axes.length;
 
     Offset pointFor(int idx, double fraction) {
@@ -106,11 +107,23 @@ class _RadarChartPainter extends CustomPainter {
       final tp = TextPainter(
         text: TextSpan(
           text: axes[i],
-          style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: muted),
+          style: TextStyle(
+            fontFamily: AppTheme.fontFamily,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: muted,
+          ),
         ),
         textDirection: TextDirection.ltr,
       )..layout();
-      tp.paint(canvas, Offset(labelPos.dx - tp.width / 2, labelPos.dy - tp.height / 2));
+      // Side labels grow outwards, so they never cover the chart.
+      final side = labelPos.dx - center.dx;
+      final dx = side.abs() < radius * 0.8
+          ? labelPos.dx - tp.width / 2
+          : side > 0
+              ? outer.dx + 8
+              : outer.dx - 8 - tp.width;
+      tp.paint(canvas, Offset(dx, labelPos.dy - tp.height / 2));
     }
 
     // Data polygons
@@ -118,7 +131,7 @@ class _RadarChartPainter extends CustomPainter {
       if (s.values.length != n) continue;
       final path = Path();
       for (int i = 0; i < n; i++) {
-        final p = pointFor(i, (s.values[i] / 100.0).clamp(0.05, 1.0));
+        final p = pointFor(i, ((s.values[i] ?? 0) / 100.0).clamp(0.05, 1.0));
         if (i == 0) {
           path.moveTo(p.dx, p.dy);
         } else {
@@ -142,8 +155,16 @@ class _RadarChartPainter extends CustomPainter {
           ..strokeJoin = StrokeJoin.round,
       );
       for (int i = 0; i < n; i++) {
-        final p = pointFor(i, (s.values[i] / 100.0).clamp(0.05, 1.0));
-        canvas.drawCircle(p, 3.8, Paint()..color = s.color);
+        final p = pointFor(i, ((s.values[i] ?? 0) / 100.0).clamp(0.05, 1.0));
+        final measured = s.values[i] != null;
+        canvas.drawCircle(
+          p,
+          3.8,
+          Paint()
+            ..color = s.color
+            ..strokeWidth = 1.6
+            ..style = measured ? PaintingStyle.fill : PaintingStyle.stroke,
+        );
       }
     }
   }

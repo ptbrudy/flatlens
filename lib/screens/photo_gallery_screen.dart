@@ -9,6 +9,7 @@ import '../l10n/app_localizations.dart';
 import '../models/visit.dart';
 import '../state/app_controller.dart';
 import '../theme/app_theme.dart';
+import '../widgets/common.dart';
 
 class PhotoGalleryScreen extends StatefulWidget {
   const PhotoGalleryScreen({
@@ -30,6 +31,7 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
   PhotoTag? _filterTag;
 
   Future<void> _capture(ImageSource source) async {
+    final message = AppLocalizations.of(context)!.photoError;
     try {
       final file = await _picker.pickImage(
         source: source,
@@ -38,87 +40,22 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
         imageQuality: 80,
       );
       if (file == null) return;
+      // The controller reports storage problems itself.
       await widget.controller.addPhoto(
         visitId: widget.visitId,
         sourcePath: file.path,
         tag: _captureTag,
       );
     } catch (_) {
-      // Ignore permission cancel/camera unavailability cleanly.
+      if (mounted) showMessage(context, message);
     }
   }
 
   void _openViewer(VisitPhoto photo) {
-    final l10n = AppLocalizations.of(context)!;
-    final noteCtrl = TextEditingController(text: photo.note);
-    final dateFmt = DateFormat('yyyy-MM-dd HH:mm');
-
-    showDialog<void>(
-      context: context,
-      builder: (ctx) => Dialog(
-        insetPadding: const EdgeInsets.all(16),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: _PhotoImage(path: photo.filePath, height: 280),
-              ),
-              const SizedBox(height: 10),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: <Widget>[
-                  Chip(
-                    label: Text(l10n.photoTagLabel(photo.tag)),
-                    visualDensity: VisualDensity.compact,
-                  ),
-                  Text(
-                    dateFmt.format(photo.capturedAt),
-                    style: TextStyle(fontSize: 11.5, color: FlatLensColors.mutedOf(ctx)),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: noteCtrl,
-                maxLines: 2,
-                decoration: InputDecoration(hintText: l10n.photoNoteHint),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: <Widget>[
-                  IconButton(
-                    icon: Icon(Icons.delete_outline_rounded, color: FlatLensColors.terraOf(ctx)),
-                    onPressed: () async {
-                      await widget.controller.deletePhoto(widget.visitId, photo.id);
-                      if (ctx.mounted) Navigator.of(ctx).pop();
-                    },
-                  ),
-                  const Spacer(),
-                  TextButton(
-                    onPressed: () => Navigator.of(ctx).pop(),
-                    child: Text(l10n.cancel),
-                  ),
-                  const SizedBox(width: 6),
-                  FilledButton(
-                    onPressed: () async {
-                      await widget.controller.updatePhotoNote(
-                        widget.visitId,
-                        photo.id,
-                        noteCtrl.text.trim(),
-                      );
-                      if (ctx.mounted) Navigator.of(ctx).pop();
-                    },
-                    child: Text(l10n.save),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        fullscreenDialog: true,
+        builder: (_) => _PhotoViewer(photo: photo, controller: widget.controller),
       ),
     );
   }
@@ -126,7 +63,6 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final terra = FlatLensColors.terraOf(context);
     final muted = FlatLensColors.mutedOf(context);
 
     return AnimatedBuilder(
@@ -190,7 +126,7 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
                               Text(
                                 l10n.noPhotosYet,
                                 textAlign: TextAlign.center,
-                                style: TextStyle(color: muted, fontSize: 14),
+                                style: TextStyle(color: muted, fontSize: 16),
                               ),
                             ],
                           ),
@@ -209,14 +145,14 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
                           final photo = photos[index];
                           final isDefect = photo.tag == PhotoTag.defect;
                           return InkWell(
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.circular(6),
                             onTap: () => _openViewer(photo),
                             child: Card(
                               clipBehavior: Clip.antiAlias,
                               child: Stack(
                                 fit: StackFit.expand,
                                 children: <Widget>[
-                                  _PhotoImage(path: photo.filePath),
+                                  PhotoImage(photo: photo),
                                   Positioned(
                                     top: 8,
                                     left: 8,
@@ -224,15 +160,15 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
                                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                       decoration: BoxDecoration(
                                         color: isDefect
-                                            ? terra.withValues(alpha: 0.92)
+                                            ? FlatLensColors.bad
                                             : Colors.black.withValues(alpha: 0.65),
-                                        borderRadius: BorderRadius.circular(10),
+                                        borderRadius: BorderRadius.circular(4),
                                       ),
                                       child: Text(
                                         l10n.photoTagLabel(photo.tag),
                                         style: const TextStyle(
                                           color: Colors.white,
-                                          fontSize: 10.5,
+                                          fontSize: 13,
                                           fontWeight: FontWeight.w700,
                                         ),
                                       ),
@@ -250,7 +186,7 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
                                           photo.note,
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(color: Colors.white, fontSize: 11),
+                                          style: const TextStyle(color: Colors.white, fontSize: 13),
                                         ),
                                       ),
                                     ),
@@ -266,8 +202,8 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
               Container(
                 padding: const EdgeInsets.fromLTRB(12, 10, 12, 16),
                 decoration: BoxDecoration(
-                  color: FlatLensColors.cardOf(context),
-                  border: Border(top: BorderSide(color: FlatLensColors.borderOf(context))),
+                  color: FlatLensColors.sheetOf(context),
+                  border: Border(top: BorderSide(color: FlatLensColors.lineOf(context))),
                 ),
                 child: SafeArea(
                   top: false,
@@ -275,7 +211,7 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
                       SizedBox(
-                        height: 36,
+                        height: 46,
                         child: ListView(
                           scrollDirection: Axis.horizontal,
                           children: PhotoTag.values.map((tag) {
@@ -285,7 +221,6 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
                               child: ChoiceChip(
                                 label: Text(l10n.photoTagLabel(tag)),
                                 selected: selected,
-                                visualDensity: VisualDensity.compact,
                                 onSelected: (_) => setState(() => _captureTag = tag),
                               ),
                             );
@@ -307,7 +242,7 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
                             child: FilledButton.icon(
                               onPressed: () => _capture(ImageSource.camera),
                               icon: const Icon(Icons.camera_alt_rounded, size: 18),
-                              label: Text('${l10n.takePhoto} · ${l10n.photoTagLabel(_captureTag)}'),
+                              label: Text(l10n.takePhoto),
                             ),
                           ),
                         ],
@@ -324,27 +259,137 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
   }
 }
 
-class _PhotoImage extends StatelessWidget {
-  const _PhotoImage({required this.path, this.height});
+class _PhotoViewer extends StatefulWidget {
+  const _PhotoViewer({required this.photo, required this.controller});
 
-  final String path;
-  final double? height;
+  final VisitPhoto photo;
+  final AppController controller;
+
+  @override
+  State<_PhotoViewer> createState() => _PhotoViewerState();
+}
+
+class _PhotoViewerState extends State<_PhotoViewer> {
+  late VisitPhoto _photo = widget.photo;
+
+  void _update(VisitPhoto photo) {
+    setState(() => _photo = photo);
+    widget.controller.updatePhoto(photo);
+  }
+
+  Future<void> _delete() async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await confirmDelete(
+      context,
+      message: l10n.photoDeleteConfirm,
+      confirmLabel: l10n.delete,
+      cancelLabel: l10n.cancel,
+    );
+    if (!confirmed) return;
+    await widget.controller.deletePhoto(_photo);
+    if (mounted) Navigator.of(context).pop();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final file = File(path);
-    if (!file.existsSync()) {
-      return Container(
-        height: height,
-        color: FlatLensColors.borderOf(context).withValues(alpha: 0.4),
-        child: const Center(child: Icon(Icons.broken_image_outlined, size: 28)),
-      );
-    }
+    final l10n = AppLocalizations.of(context)!;
+    final visit = widget.controller.findById(_photo.visitId);
+    final isCover = visit?.coverPhoto?.id == _photo.id;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(DateFormat('yyyy-MM-dd HH:mm').format(_photo.capturedAt)),
+        actions: <Widget>[
+          IconButton(
+            tooltip: l10n.delete,
+            icon: const Icon(Icons.delete_outline_rounded),
+            onPressed: _delete,
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.only(bottom: 32),
+        children: <Widget>[
+          SizedBox(
+            height: MediaQuery.sizeOf(context).height * 0.5,
+            child: InteractiveViewer(
+              maxScale: 5,
+              child: PhotoImage(photo: _photo, fit: BoxFit.contain, fullSize: true),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 2,
+                  children: <Widget>[
+                    for (final tag in PhotoTag.values)
+                      ChoiceChip(
+                        label: Text(l10n.photoTagLabel(tag)),
+                        selected: _photo.tag == tag,
+                        onSelected: (_) => _update(_photo.copyWith(tag: tag)),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                SavedTextField(
+                  value: _photo.note,
+                  hint: l10n.photoNoteHint,
+                  maxLines: 4,
+                  onChanged: (text) => _update(_photo.copyWith(note: text)),
+                ),
+                const SizedBox(height: 12),
+                if (visit != null && !isCover)
+                  OutlinedButton.icon(
+                    onPressed: () async {
+                      await widget.controller.upsertVisit(visit.copyWith(coverPhotoId: _photo.id));
+                      if (mounted) setState(() {});
+                    },
+                    icon: const Icon(Icons.wallpaper_rounded),
+                    label: Text(l10n.setAsCover),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class PhotoImage extends StatelessWidget {
+  const PhotoImage({
+    super.key,
+    required this.photo,
+    this.fit = BoxFit.cover,
+    this.fullSize = false,
+  });
+
+  final VisitPhoto photo;
+  final BoxFit fit;
+  final bool fullSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final label = photo.note.isEmpty
+        ? l10n.photoTagLabel(photo.tag)
+        : '${l10n.photoTagLabel(photo.tag)}: ${photo.note}';
     return Image.file(
-      file,
-      height: height,
+      File(photo.filePath),
       width: double.infinity,
-      fit: BoxFit.cover,
+      height: double.infinity,
+      fit: fit,
+      cacheWidth: fullSize ? null : 500,
+      semanticLabel: label,
+      errorBuilder: (_, _, _) => ColoredBox(
+        color: FlatLensColors.lineOf(context),
+        child: Center(
+          child: Icon(Icons.broken_image_outlined, semanticLabel: l10n.photoMissing),
+        ),
+      ),
     );
   }
 }

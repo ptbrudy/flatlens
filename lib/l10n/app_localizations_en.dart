@@ -69,9 +69,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get done => 'Done';
 
   @override
-  String get edit => 'Edit';
-
-  @override
   String get shareExport => 'Share & Export';
 
   @override
@@ -112,7 +109,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'No defect or utility meter photos recorded yet.';
 
   @override
-  String get scoreLabel => 'SCORE';
+  String get scoreLabel => 'Score';
 
   @override
   String get axisLight => 'Light';
@@ -139,12 +136,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get instrumentPhotos => 'Tagged Photos';
 
   @override
-  String get instrumentCost => 'Real Cost';
-
-  @override
-  String get instrumentChecklist => 'Checklist';
-
-  @override
   String get notMeasured => 'Tap to measure';
 
   @override
@@ -160,7 +151,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get solarVisorTitle => 'Solar Visor';
 
   @override
-  String get solarHint => 'Point toward the window or drag the dial manually';
+  String get solarHint =>
+      'Point the phone at the window, or turn the dial with your finger';
 
   @override
   String get followCompass => 'Live Compass';
@@ -192,12 +184,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gpsUnavailable => 'Location unavailable — choose a city preset.';
-
-  @override
-  String get southHemisphereBadge => 'Southern Hemisphere (North = Sunniest)';
-
-  @override
-  String get northHemisphereBadge => 'Northern Hemisphere (South = Sunniest)';
 
   @override
   String get sunProfileMorning => 'Morning sun';
@@ -234,13 +220,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stopMeasure => 'Stop';
 
   @override
-  String get measuring => 'Measuring...';
-
-  @override
-  String get avgLabel => 'AVG';
-
-  @override
-  String get peakLabel => 'PEAK';
+  String get peakLabel => 'Peak';
 
   @override
   String get insulationLabel => 'Window Insulation';
@@ -263,9 +243,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noiseLoud => 'Loud';
-
-  @override
-  String get saveNoise => 'Save Readings';
 
   @override
   String get photosTitle => 'Tagged Photos';
@@ -385,7 +362,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pricePerAreaLabel => 'Price /';
 
   @override
-  String get checklistTitle => 'Tactile Inspection';
+  String get checklistTitle => 'Checklist';
 
   @override
   String get ratingGood => 'Good';
@@ -430,7 +407,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkNeighborhoodVibe => 'Street Vibe';
 
   @override
-  String get compareTitle => 'Radar Comparator';
+  String get compareTitle => 'Compare flats';
 
   @override
   String get compareEmpty =>
@@ -443,14 +420,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prioritiesTitle => 'Your Priorities';
 
   @override
-  String get prioritiesSubtitle =>
-      'Adjust sliders to re-rank flats in real time';
+  String get prioritiesSubtitle => 'Move a slider and the ranking updates';
 
   @override
   String get comparisonTableTitle => 'Side-by-Side Specs';
 
   @override
-  String get winnerBadge => 'BEST';
+  String get winnerBadge => 'Best';
 
   @override
   String get settingsTitle => 'Settings';
@@ -468,10 +444,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeSystem => 'System';
 
   @override
-  String get themeLight => 'Paper Light';
+  String get themeLight => 'Tracing paper';
 
   @override
-  String get themeDark => 'Carbon Dark';
+  String get themeDark => 'Blueprint';
 
   @override
   String get currencyLabel => 'Currency';
@@ -494,4 +470,361 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get perMonthShort => '/mo';
+
+  @override
+  String get statusToVisit => 'To visit';
+
+  @override
+  String get statusVisited => 'Visited';
+
+  @override
+  String get statusApplied => 'Applied';
+
+  @override
+  String get statusDiscarded => 'Ruled out';
+
+  @override
+  String get statusLabel => 'Status';
+
+  @override
+  String get filterFavorites => 'Favourites';
+
+  @override
+  String get favoriteAdd => 'Add to favourites';
+
+  @override
+  String get favoriteRemove => 'Remove from favourites';
+
+  @override
+  String get noResults => 'No flats match. Clear the search or the filters.';
+
+  @override
+  String get clearFilters => 'Clear filters';
+
+  @override
+  String get appointmentTitle => 'Appointment';
+
+  @override
+  String get appointmentAdd => 'Set date and time';
+
+  @override
+  String get appointmentRemove => 'Remove appointment';
+
+  @override
+  String get nextVisitTitle => 'Next visit';
+
+  @override
+  String get reminderLabel => 'Reminder';
+
+  @override
+  String get reminderNone => 'None';
+
+  @override
+  String get reminder30 => '30 min before';
+
+  @override
+  String get reminder60 => '1 hour before';
+
+  @override
+  String get reminder120 => '2 hours before';
+
+  @override
+  String get reminderDay => '1 day before';
+
+  @override
+  String get reminderPast =>
+      'That reminder time has already passed, so you will not be notified.';
+
+  @override
+  String get notificationsDenied =>
+      'Notifications are off. Turn them on in system settings to get reminders.';
+
+  @override
+  String notificationBody(String time) {
+    return 'Your visit starts at $time.';
+  }
+
+  @override
+  String get sectionSummary => 'Summary';
+
+  @override
+  String get sectionMeasure => 'Measure';
+
+  @override
+  String get sectionCosts => 'Costs';
+
+  @override
+  String get sectionNotes => 'Notes';
+
+  @override
+  String get guidedStart => 'Start guided visit';
+
+  @override
+  String get guidedTitle => 'Guided visit';
+
+  @override
+  String guidedStep(String current, String total) {
+    return 'Step $current of $total';
+  }
+
+  @override
+  String get guidedNext => 'Next';
+
+  @override
+  String get guidedBack => 'Back';
+
+  @override
+  String get guidedFinish => 'Finish visit';
+
+  @override
+  String get guidedDone => 'Visit finished and marked as visited';
+
+  @override
+  String get guidedArrival => 'The street and the building';
+
+  @override
+  String get guidedArrivalHint =>
+      'Look around before you go in. What would coming home at night feel like?';
+
+  @override
+  String get guidedCondition => 'Condition of the flat';
+
+  @override
+  String get guidedConditionHint =>
+      'Open taps, move blinds, look behind furniture.';
+
+  @override
+  String get guidedLight => 'Sun through the windows';
+
+  @override
+  String get guidedLightHint =>
+      'Stand at each main window and point the phone outside.';
+
+  @override
+  String get guidedNoise => 'Noise';
+
+  @override
+  String get guidedNoiseHint =>
+      'Ask for silence for ten seconds: once with the window closed, once open.';
+
+  @override
+  String get guidedPhotos => 'Photos';
+
+  @override
+  String get guidedPhotosHint =>
+      'Photograph every room, every defect and every meter.';
+
+  @override
+  String get guidedQuestionsHint =>
+      'Ask now. It is harder to get answers by message later.';
+
+  @override
+  String get guidedVerdict => 'First impression';
+
+  @override
+  String get guidedVerdictHint => 'Write it down before you see the next one.';
+
+  @override
+  String get questionsTitle => 'Questions for the landlord';
+
+  @override
+  String get questionAdd => 'Add question';
+
+  @override
+  String get questionAnswerHint => 'Answer';
+
+  @override
+  String get questionRemove => 'Remove question';
+
+  @override
+  String get qIncluded => 'Which bills are included in the rent?';
+
+  @override
+  String get qDeposit => 'How much is the deposit, and when is it returned?';
+
+  @override
+  String get qDuration =>
+      'How long is the contract, and how can I leave early?';
+
+  @override
+  String get qPriceUpdate => 'How will the rent go up each year?';
+
+  @override
+  String get qRegistration => 'Can I register my address here?';
+
+  @override
+  String get qRepairs => 'Who pays for repairs, and how fast are they done?';
+
+  @override
+  String get qNeighbors => 'What are the neighbours like?';
+
+  @override
+  String get qWhyFree => 'Why did the last tenants leave?';
+
+  @override
+  String get qPets => 'Are pets allowed?';
+
+  @override
+  String get qMoveIn => 'When could I move in?';
+
+  @override
+  String get prosTitle => 'What I like';
+
+  @override
+  String get consTitle => 'What puts me off';
+
+  @override
+  String get addItemHint => 'Write and add';
+
+  @override
+  String get addLabel => 'Add';
+
+  @override
+  String get removeLabel => 'Remove';
+
+  @override
+  String get checklistEdit => 'Edit checklist';
+
+  @override
+  String get checklistEditHint =>
+      'Choose what to check in every flat. Hidden points do not count towards the score.';
+
+  @override
+  String get checklistAddHint => 'New point to check';
+
+  @override
+  String get windowAdd => 'Add window';
+
+  @override
+  String get windowRemove => 'Remove this window';
+
+  @override
+  String get windowName => 'Window name';
+
+  @override
+  String windowDefaultName(String number) {
+    return 'Window $number';
+  }
+
+  @override
+  String get homeSun => 'Direct sun in the home';
+
+  @override
+  String get sunNone => 'No direct sun';
+
+  @override
+  String get clockNote =>
+      'Local clock time, daylight saving included. Neighbouring buildings are an estimate.';
+
+  @override
+  String get slotLabel => 'Time of day';
+
+  @override
+  String get slotMorning => 'Morning';
+
+  @override
+  String get slotAfternoon => 'Midday';
+
+  @override
+  String get slotEvening => 'Evening';
+
+  @override
+  String get slotNight => 'Night';
+
+  @override
+  String get slotWorstNote =>
+      'The noisiest time of day is the one that counts for the score.';
+
+  @override
+  String get clearReading => 'Delete this reading';
+
+  @override
+  String get backupTitle => 'Backup';
+
+  @override
+  String get backupExport => 'Create backup';
+
+  @override
+  String get backupExportHint =>
+      'One file with every flat, photo and setting. Keep it outside this phone.';
+
+  @override
+  String get backupRestore => 'Restore backup';
+
+  @override
+  String get backupRestoreHint => 'Choose a .flatlensbackup file';
+
+  @override
+  String backupConfirm(String count) {
+    return 'The backup has $count flats. “Add” keeps what you have now. “Replace” deletes it first.';
+  }
+
+  @override
+  String get backupReplace => 'Replace';
+
+  @override
+  String get backupRestored => 'Backup restored';
+
+  @override
+  String get storageError =>
+      'Could not save. Free up space on the phone and try again.';
+
+  @override
+  String get loadError =>
+      'Your flats could not be opened. Close the app and open it again before adding anything.';
+
+  @override
+  String get exportError => 'Could not create the file. Try again.';
+
+  @override
+  String get photoError =>
+      'Could not add the photo. Check the camera and photo permissions.';
+
+  @override
+  String get photoMissing => 'Photo file not available';
+
+  @override
+  String get photoDeleteConfirm => 'Delete this photo?';
+
+  @override
+  String get provisionalScore => 'Provisional score';
+
+  @override
+  String measuredCount(String count) {
+    return '$count of 5 areas measured';
+  }
+
+  @override
+  String get noScoreYet => 'No measurements yet';
+
+  @override
+  String get setAsCover => 'Use as cover';
+
+  @override
+  String get cardinalN => 'N';
+
+  @override
+  String get cardinalE => 'E';
+
+  @override
+  String get cardinalS => 'S';
+
+  @override
+  String get cardinalW => 'W';
+
+  @override
+  String get yearlyCost => 'First-year cost';
+
+  @override
+  String overBudget(String amount) {
+    return '$amount over budget';
+  }
+
+  @override
+  String underBudget(String amount) {
+    return '$amount under budget';
+  }
+
+  @override
+  String get compareLimit => 'Three is the maximum. Remove one first.';
 }

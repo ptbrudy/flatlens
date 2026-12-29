@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/app_settings.dart';
+import '../models/visit.dart';
 
 class SettingsRepository {
   static const String _keyLocale = 'locale_code';
@@ -13,6 +14,7 @@ class SettingsRepository {
   static const String _keyBudget = 'monthly_budget';
   static const String _keyMicOffset = 'mic_calibration_offset_db';
   static const String _keyWeights = 'score_weights_json';
+  static const String _keyChecklist = 'checklist_json';
 
   Future<AppSettings> load() async {
     final prefs = await SharedPreferences.getInstance();
@@ -35,6 +37,16 @@ class SettingsRepository {
       }
     }
 
+    var checklist = const <ChecklistItem>[];
+    try {
+      checklist = decodeJsonList(
+        jsonDecode(prefs.getString(_keyChecklist) ?? '[]'),
+        ChecklistItem.fromJson,
+      );
+    } catch (_) {
+      // Fallback to the built-in checklist.
+    }
+
     return AppSettings(
       localeCode: (localeCode == null || localeCode.isEmpty) ? null : localeCode,
       themeMode: themeMode,
@@ -43,6 +55,7 @@ class SettingsRepository {
       monthlyBudget: prefs.getDouble(_keyBudget) ?? 1200,
       micCalibrationOffsetDb: prefs.getDouble(_keyMicOffset) ?? 0,
       weights: weights,
+      checklist: checklist,
     );
   }
 
@@ -59,5 +72,9 @@ class SettingsRepository {
     await prefs.setDouble(_keyBudget, settings.monthlyBudget);
     await prefs.setDouble(_keyMicOffset, settings.micCalibrationOffsetDb);
     await prefs.setString(_keyWeights, jsonEncode(settings.weights.toJson()));
+    await prefs.setString(
+      _keyChecklist,
+      jsonEncode(settings.checklist.map((i) => i.toJson()).toList()),
+    );
   }
 }

@@ -20,10 +20,10 @@ class NoiseWaveVisualizer extends StatelessWidget {
       child: CustomPaint(
         painter: _NoiseWavePainter(
           samples: samples,
-          teal: FlatLensColors.tealOf(context),
-          amber: FlatLensColors.amberOf(context),
-          terra: FlatLensColors.terraOf(context),
-          border: FlatLensColors.borderOf(context),
+          teal: FlatLensColors.goodOf(context),
+          amber: FlatLensColors.sunTextOf(context),
+          terra: FlatLensColors.badOf(context),
+          border: FlatLensColors.lineOf(context),
           muted: FlatLensColors.mutedOf(context),
         ),
       ),
@@ -66,7 +66,7 @@ class _NoiseWavePainter extends CustomPainter {
       final tp = TextPainter(
         text: TextSpan(
           text: '${level.round()}',
-          style: TextStyle(fontSize: 9, color: muted, fontFeatures: AppTheme.tabularFeatures),
+          style: TextStyle(fontFamily: AppTheme.fontFamily, fontSize: 12, color: muted, fontFeatures: AppTheme.tabularFeatures),
         ),
         textDirection: TextDirection.ltr,
       )..layout();
@@ -100,7 +100,7 @@ class _NoiseWavePainter extends CustomPainter {
       canvas.drawRRect(
         RRect.fromRectAndRadius(
           Rect.fromLTWH(x, y, barW, barH),
-          const Radius.circular(3),
+          const Radius.circular(1),
         ),
         Paint()..color = color,
       );

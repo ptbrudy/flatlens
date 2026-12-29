@@ -19,7 +19,6 @@
   "delete": "Delete",
   "save": "Save",
   "done": "Done",
-  "edit": "Edit",
   "shareExport": "Share & Export",
   "exportPdfTitle": "Inspection Report (PDF)",
   "exportPdfSubtitle": "Full summary with scores, solar, noise, costs & photos",
@@ -32,7 +31,7 @@
   "packageImported": "Flat imported into your visits",
   "importError": "Could not import this file",
   "noDefectsForHandover": "No defect or utility meter photos recorded yet.",
-  "scoreLabel": "SCORE",
+  "scoreLabel": "Score",
   "axisLight": "Light",
   "axisSilence": "Silence",
   "axisCost": "Cost",
@@ -41,14 +40,12 @@
   "instrumentSolar": "Solar Visor",
   "instrumentNoise": "Silence Meter",
   "instrumentPhotos": "Tagged Photos",
-  "instrumentCost": "Real Cost",
-  "instrumentChecklist": "Checklist",
   "notMeasured": "Tap to measure",
   "summerSun": "Summer",
   "winterSun": "Winter",
   "todaySun": "Today",
   "solarVisorTitle": "Solar Visor",
-  "solarHint": "Point toward the window or drag the dial manually",
+  "solarHint": "Point the phone at the window, or turn the dial with your finger",
   "followCompass": "Live Compass",
   "manualDial": "Manual Dial",
   "magneticWarning": "Magnetic interference detected indoors — drag dial manually for accuracy.",
@@ -59,8 +56,6 @@
   "locationLatLabel": "Latitude / City",
   "useGps": "Use GPS",
   "gpsUnavailable": "Location unavailable — choose a city preset.",
-  "southHemisphereBadge": "Southern Hemisphere (North = Sunniest)",
-  "northHemisphereBadge": "Northern Hemisphere (South = Sunniest)",
   "sunProfileMorning": "Morning sun",
   "sunProfileAfternoon": "Afternoon sun",
   "sunProfileAllDay": "All-day sun",
@@ -72,9 +67,7 @@
   "windowOpen": "Window Open",
   "measure10s": "Measure 10 s",
   "stopMeasure": "Stop",
-  "measuring": "Measuring...",
-  "avgLabel": "AVG",
-  "peakLabel": "PEAK",
+  "peakLabel": "Peak",
   "insulationLabel": "Window Insulation",
   "manualDbOverride": "Manual dB adjustment",
   "micPermissionDenied": "Microphone permission denied. Use manual slider below or enable it in settings.",
@@ -82,7 +75,6 @@
   "noiseModerate": "Moderate",
   "noiseBusy": "Busy street",
   "noiseLoud": "Loud",
-  "saveNoise": "Save Readings",
   "photosTitle": "Tagged Photos",
   "takePhoto": "Camera",
   "pickGallery": "Gallery",
@@ -121,7 +113,7 @@
   "realMonthlyLabel": "Real Monthly Cost",
   "moveInCashLabel": "Cash to Move In",
   "pricePerAreaLabel": "Price /",
-  "checklistTitle": "Tactile Inspection",
+  "checklistTitle": "Checklist",
   "ratingGood": "Good",
   "ratingFair": "Fair",
   "ratingPoor": "Poor",
@@ -136,25 +128,186 @@
   "checkNaturalLight": "Natural Light",
   "checkMobileSignal": "Mobile Signal",
   "checkNeighborhoodVibe": "Street Vibe",
-  "compareTitle": "Radar Comparator",
+  "compareTitle": "Compare flats",
   "compareEmpty": "Add at least 2 flats to compare them side by side on the radar chart.",
   "selectUpToThree": "Select up to 3 flats",
   "prioritiesTitle": "Your Priorities",
-  "prioritiesSubtitle": "Adjust sliders to re-rank flats in real time",
+  "prioritiesSubtitle": "Move a slider and the ranking updates",
   "comparisonTableTitle": "Side-by-Side Specs",
-  "winnerBadge": "BEST",
+  "winnerBadge": "Best",
   "settingsTitle": "Settings",
   "languageLabel": "Language",
   "languageSystem": "System Default",
   "themeLabel": "Appearance",
   "themeSystem": "System",
-  "themeLight": "Paper Light",
-  "themeDark": "Carbon Dark",
+  "themeLight": "Tracing paper",
+  "themeDark": "Blueprint",
   "currencyLabel": "Currency",
   "areaUnitLabel": "Area Unit",
   "monthlyBudgetLabel": "Monthly Budget Target",
   "micCalibrationLabel": "Mic Calibration Offset",
   "privacyBadgeTitle": "100% Offline · Zero Accounts",
   "privacyBadgeSubtitle": "All visits, decibel tests, solar calculations, and photos stay solely on your device.",
-  "perMonthShort": "/mo"
+  "perMonthShort": "/mo",
+  "statusToVisit": "To visit",
+  "statusVisited": "Visited",
+  "statusApplied": "Applied",
+  "statusDiscarded": "Ruled out",
+  "statusLabel": "Status",
+  "filterFavorites": "Favourites",
+  "favoriteAdd": "Add to favourites",
+  "favoriteRemove": "Remove from favourites",
+  "noResults": "No flats match. Clear the search or the filters.",
+  "clearFilters": "Clear filters",
+  "appointmentTitle": "Appointment",
+  "appointmentAdd": "Set date and time",
+  "appointmentRemove": "Remove appointment",
+  "nextVisitTitle": "Next visit",
+  "reminderLabel": "Reminder",
+  "reminderNone": "None",
+  "reminder30": "30 min before",
+  "reminder60": "1 hour before",
+  "reminder120": "2 hours before",
+  "reminderDay": "1 day before",
+  "reminderPast": "That reminder time has already passed, so you will not be notified.",
+  "notificationsDenied": "Notifications are off. Turn them on in system settings to get reminders.",
+  "notificationBody": "Your visit starts at {time}.",
+  "@notificationBody": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sectionSummary": "Summary",
+  "sectionMeasure": "Measure",
+  "sectionCosts": "Costs",
+  "sectionNotes": "Notes",
+  "guidedStart": "Start guided visit",
+  "guidedTitle": "Guided visit",
+  "guidedStep": "Step {current} of {total}",
+  "@guidedStep": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "guidedNext": "Next",
+  "guidedBack": "Back",
+  "guidedFinish": "Finish visit",
+  "guidedDone": "Visit finished and marked as visited",
+  "guidedArrival": "The street and the building",
+  "guidedArrivalHint": "Look around before you go in. What would coming home at night feel like?",
+  "guidedCondition": "Condition of the flat",
+  "guidedConditionHint": "Open taps, move blinds, look behind furniture.",
+  "guidedLight": "Sun through the windows",
+  "guidedLightHint": "Stand at each main window and point the phone outside.",
+  "guidedNoise": "Noise",
+  "guidedNoiseHint": "Ask for silence for ten seconds: once with the window closed, once open.",
+  "guidedPhotos": "Photos",
+  "guidedPhotosHint": "Photograph every room, every defect and every meter.",
+  "guidedQuestionsHint": "Ask now. It is harder to get answers by message later.",
+  "guidedVerdict": "First impression",
+  "guidedVerdictHint": "Write it down before you see the next one.",
+  "questionsTitle": "Questions for the landlord",
+  "questionAdd": "Add question",
+  "questionAnswerHint": "Answer",
+  "questionRemove": "Remove question",
+  "qIncluded": "Which bills are included in the rent?",
+  "qDeposit": "How much is the deposit, and when is it returned?",
+  "qDuration": "How long is the contract, and how can I leave early?",
+  "qPriceUpdate": "How will the rent go up each year?",
+  "qRegistration": "Can I register my address here?",
+  "qRepairs": "Who pays for repairs, and how fast are they done?",
+  "qNeighbors": "What are the neighbours like?",
+  "qWhyFree": "Why did the last tenants leave?",
+  "qPets": "Are pets allowed?",
+  "qMoveIn": "When could I move in?",
+  "prosTitle": "What I like",
+  "consTitle": "What puts me off",
+  "addItemHint": "Write and add",
+  "addLabel": "Add",
+  "removeLabel": "Remove",
+  "checklistEdit": "Edit checklist",
+  "checklistEditHint": "Choose what to check in every flat. Hidden points do not count towards the score.",
+  "checklistAddHint": "New point to check",
+  "windowAdd": "Add window",
+  "windowRemove": "Remove this window",
+  "windowName": "Window name",
+  "windowDefaultName": "Window {number}",
+  "@windowDefaultName": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSun": "Direct sun in the home",
+  "sunNone": "No direct sun",
+  "clockNote": "Local clock time, daylight saving included. Neighbouring buildings are an estimate.",
+  "slotLabel": "Time of day",
+  "slotMorning": "Morning",
+  "slotAfternoon": "Midday",
+  "slotEvening": "Evening",
+  "slotNight": "Night",
+  "slotWorstNote": "The noisiest time of day is the one that counts for the score.",
+  "clearReading": "Delete this reading",
+  "backupTitle": "Backup",
+  "backupExport": "Create backup",
+  "backupExportHint": "One file with every flat, photo and setting. Keep it outside this phone.",
+  "backupRestore": "Restore backup",
+  "backupRestoreHint": "Choose a .flatlensbackup file",
+  "backupConfirm": "The backup has {count} flats. “Add” keeps what you have now. “Replace” deletes it first.",
+  "@backupConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "backupReplace": "Replace",
+  "backupRestored": "Backup restored",
+  "storageError": "Could not save. Free up space on the phone and try again.",
+  "loadError": "Your flats could not be opened. Close the app and open it again before adding anything.",
+  "exportError": "Could not create the file. Try again.",
+  "photoError": "Could not add the photo. Check the camera and photo permissions.",
+  "photoMissing": "Photo file not available",
+  "photoDeleteConfirm": "Delete this photo?",
+  "provisionalScore": "Provisional score",
+  "measuredCount": "{count} of 5 areas measured",
+  "@measuredCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "noScoreYet": "No measurements yet",
+  "setAsCover": "Use as cover",
+  "cardinalN": "N",
+  "cardinalE": "E",
+  "cardinalS": "S",
+  "cardinalW": "W",
+  "yearlyCost": "First-year cost",
+  "overBudget": "{amount} over budget",
+  "@overBudget": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "underBudget": "{amount} under budget",
+  "@underBudget": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "compareLimit": "Three is the maximum. Remove one first."
 }

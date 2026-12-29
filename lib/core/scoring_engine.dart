@@ -2,6 +2,8 @@ import '../models/app_settings.dart';
 import '../models/visit.dart';
 import 'solar_engine.dart';
 
+/// Scores per area, 0..100. An area nobody has measured is null: it neither
+/// helps nor hurts, and the total is marked as provisional instead.
 class VisitScores {
   const VisitScores({
     required this.light,
@@ -9,17 +11,23 @@ class VisitScores {
     required this.cost,
     required this.condition,
     required this.location,
-    required this.weightedTotal,
+    required this.total,
   });
 
-  final double light;
-  final double silence;
-  final double cost;
-  final double condition;
-  final double location;
-  final double weightedTotal;
+  static const int minimumMeasured = 3;
 
-  List<double> get axisValues => <double>[light, silence, cost, condition, location];
+  final double? light;
+  final double? silence;
+  final double? cost;
+  final double? condition;
+  final double? location;
+
+  /// Weighted average of the measured areas; null when nothing is measured.
+  final double? total;
+
+  List<double?> get axisValues => <double?>[light, silence, cost, condition, location];
+  int get measuredCount => axisValues.where((v) => v != null).length;
+  bool get isProvisional => measuredCount < minimumMeasured;
 }
 
 class ScoringEngine {
@@ -27,53 +35,60 @@ class ScoringEngine {
     final light = _scoreLight(visit);
     final silence = _scoreSilence(visit);
     final cost = _scoreCost(visit, settings.monthlyBudget);
-    final condition = _scoreCondition(visit);
+    final condition = _scoreCondition(visit, settings);
     final location = _scoreLocation(visit);
 
     final w = settings.weights;
-    final weightSum = w.sum <= 0 ? 1.0 : w.sum;
-    final total = ((light * w.light) +
-            (silence * w.silence) +
-            (cost * w.cost) +
-            (condition * w.condition) +
-            (location * w.location)) /
-        weightSum;
+    var sum = 0.0;
+    var weightSum = 0.0;
+    void add(double? score, double weight) {
+      if (score == null) return;
+      sum += score * weight;
+      weightSum += weight;
+    }
+
+    add(light, w.light);
+    add(silence, w.silence);
+    add(cost, w.cost);
+    add(condition, w.condition);
+    add(location, w.location);
 
     return VisitScores(
-      light: light.clamp(0, 100),
-      silence: silence.clamp(0, 100),
-      cost: cost.clamp(0, 100),
-      condition: condition.clamp(0, 100),
-      location: location.clamp(0, 100),
-      weightedTotal: total.clamp(0, 100),
+      light: light,
+      silence: silence,
+      cost: cost,
+      condition: condition,
+      location: location,
+      total: weightSum <= 0 ? null : (sum / weightSum).clamp(0.0, 100.0),
     );
   }
 
-  static double _scoreLight(FlatVisit visit) {
-    if (visit.facadeAzimuth != null) {
-      final solar = SolarEngine.analyze(
-        latitude: visit.latitude,
-        facadeAzimuth: visit.facadeAzimuth!,
-        obstruction: visit.obstruction,
-      );
+  /// Best first. Flats with few measurements go after the well-measured ones,
+  /// so an empty flat can never win.
+  static int compare(VisitScores a, VisitScores b) {
+    if (a.isProvisional != b.isProvisional) return a.isProvisional ? 1 : -1;
+    return (b.total ?? -1).compareTo(a.total ?? -1);
+  }
+
+  static double? _scoreLight(FlatVisit visit) {
+    final solar = SolarEngine.forVisit(visit);
+    if (solar != null) {
       final winterNorm = (solar.winterHours / 6.0).clamp(0.0, 1.0) * 100.0;
       final summerNorm = (solar.summerHours / 8.0).clamp(0.0, 1.0) * 100.0;
-      // Winter direct sunlight is prized in dense cities because it prevents damp/cold.
+      // Winter sun weighs more: it is what keeps a city flat warm and dry.
       return (winterNorm * 0.60) + (summerNorm * 0.40);
     }
-
-    // Fallback to checklist naturalLight rating if solar visor not run yet.
     return switch (visit.ratingFor('naturalLight')) {
       CheckRating.good => 85.0,
       CheckRating.fair => 55.0,
       CheckRating.poor => 25.0,
-      CheckRating.unknown => 50.0,
+      CheckRating.unknown => null,
     };
   }
 
-  static double _scoreSilence(FlatVisit visit) {
+  static double? _scoreSilence(FlatVisit visit) {
     final closed = visit.closedWindowAvgDb;
-    if (closed == null) return 50.0;
+    if (closed == null) return null;
 
     double base;
     if (closed <= 32) {
@@ -97,12 +112,12 @@ class ScoringEngine {
       base += bonus;
     }
 
-    return base.clamp(0, 100);
+    return base.clamp(0.0, 100.0);
   }
 
-  static double _scoreCost(FlatVisit visit, double monthlyBudget) {
+  static double? _scoreCost(FlatVisit visit, double monthlyBudget) {
     final real = visit.realMonthlyCost;
-    if (real <= 0 || monthlyBudget <= 0) return 50.0;
+    if (visit.advertisedRent <= 0 || monthlyBudget <= 0) return null;
     final ratio = real / monthlyBudget;
 
     if (ratio <= 0.75) {
@@ -117,26 +132,28 @@ class ScoringEngine {
     return 15.0;
   }
 
-  static double _scoreCondition(FlatVisit visit) {
-    final rated = visit.checklist.values.where((r) => r != CheckRating.unknown).toList();
-    if (rated.isEmpty) return 50.0;
-    double sum = 0;
-    for (final rating in rated) {
-      sum += switch (rating) {
-        CheckRating.good => 100.0,
-        CheckRating.fair => 55.0,
-        CheckRating.poor => 15.0,
-        CheckRating.unknown => 50.0,
-      };
-    }
-    return (sum / rated.length).clamp(0, 100);
+  static double? _scoreCondition(FlatVisit visit, AppSettings settings) {
+    final scores = settings.visibleChecklist
+        .map((item) => visit.ratingFor(item.key))
+        .where((r) => r != CheckRating.unknown)
+        .map((r) => switch (r) {
+              CheckRating.good => 100.0,
+              CheckRating.fair => 55.0,
+              _ => 15.0,
+            })
+        .toList();
+    if (scores.isEmpty) return null;
+    return scores.reduce((a, b) => a + b) / scores.length;
   }
 
-  static double _scoreLocation(FlatVisit visit) {
-    final ratingScore = ((visit.locationRating.clamp(1, 5) - 1) / 4.0) * 100.0;
+  static double? _scoreLocation(FlatVisit visit) {
+    final rating = visit.locationRating;
     final commute = visit.commuteMinutes;
-    double commuteScore;
-    if (commute <= 15) {
+    final ratingScore = rating <= 0 ? null : ((rating.clamp(1, 5) - 1) / 4.0) * 100.0;
+    final double? commuteScore;
+    if (commute <= 0) {
+      commuteScore = null;
+    } else if (commute <= 15) {
       commuteScore = 100.0;
     } else if (commute <= 30) {
       commuteScore = 100.0 - ((commute - 15) / 15.0) * 25.0;
@@ -145,7 +162,9 @@ class ScoringEngine {
     } else {
       commuteScore = 20.0;
     }
-    return (ratingScore * 0.5) + (commuteScore * 0.5);
+    if (ratingScore == null) return commuteScore;
+    if (commuteScore == null) return ratingScore;
+    return (ratingScore + commuteScore) / 2;
   }
 
   static String noiseBandKey(double db) {

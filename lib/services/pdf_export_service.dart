@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:intl/intl.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -8,25 +9,36 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:share_plus/share_plus.dart';
 
+import '../core/number_input.dart';
 import '../core/scoring_engine.dart';
 import '../core/solar_engine.dart';
 import '../models/app_settings.dart';
 import '../models/visit.dart';
 
 class PdfExportService {
-  static final PdfColor _ink = PdfColor.fromHex('#16181A');
-  static final PdfColor _muted = PdfColor.fromHex('#646A70');
-  static final PdfColor _amber = PdfColor.fromHex('#D9822B');
-  static final PdfColor _teal = PdfColor.fromHex('#1F7A6E');
-  static final PdfColor _terra = PdfColor.fromHex('#C84B31');
-  static final PdfColor _paper = PdfColor.fromHex('#F6F5F0');
-  static final PdfColor _border = PdfColor.fromHex('#E4E2DA');
+  static final PdfColor _ink = PdfColor.fromHex('#10283A');
+  static final PdfColor _muted = PdfColor.fromHex('#4F6575');
+  static final PdfColor _amber = PdfColor.fromHex('#7A5000');
+  static final PdfColor _teal = PdfColor.fromHex('#1F6F54');
+  static final PdfColor _terra = PdfColor.fromHex('#B23A26');
+  static final PdfColor _paper = PdfColor.fromHex('#EAF0F2');
+  static final PdfColor _border = PdfColor.fromHex('#C9D5DB');
 
-  /// Standard PDF Helvetica uses WinAnsi/Latin-1 and lacks U+20AC (€) and U+2013 (–).
-  static String _pdfSafe(String text) => text
-      .replaceAll('€', 'EUR')
-      .replaceAll('–', '-')
-      .replaceAll('—', '-');
+  /// The PDF format's own fonts lack €, dashes and many accents, so the app's
+  /// typeface is embedded instead.
+  static Future<pw.Document> _newDocument() async {
+    final regular = await rootBundle.load('assets/fonts/Archivo-400Regular.ttf');
+    final bold = await rootBundle.load('assets/fonts/Archivo-700Bold.ttf');
+    return pw.Document(
+      theme: pw.ThemeData.withFont(base: pw.Font.ttf(regular), bold: pw.Font.ttf(bold)),
+    );
+  }
+
+  /// Drops emoji, which the embedded font cannot draw.
+  static String _pdfSafe(String text) => text.replaceAll(
+        RegExp(r'[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]', unicode: true),
+        '',
+      );
 
   /// Generates a complete architectural inspection report PDF.
   static Future<Uint8List> buildInspectionReportBytes({
@@ -47,22 +59,22 @@ class PdfExportService {
     required String openLabel,
     required String checklistSectionTitle,
     required String photosSectionTitle,
-    required String Function(String key) checklistLabelFor,
+    required String Function(ChecklistItem item) checklistLabelFor,
     required String Function(CheckRating rating) ratingLabelFor,
     required String Function(PhotoTag tag) photoTagLabelFor,
     required String notesLabel,
+    required String Function(String direction) directionLabelFor,
+    required String Function(VisitQuestion question) questionLabelFor,
+    required String questionsTitle,
+    required String prosTitle,
+    required String consTitle,
   }) async {
-    final doc = pw.Document();
+    final doc = await _newDocument();
     final scores = ScoringEngine.evaluate(visit, settings);
-    final solar = visit.facadeAzimuth != null
-        ? SolarEngine.analyze(
-            latitude: visit.latitude,
-            facadeAzimuth: visit.facadeAzimuth!,
-            obstruction: visit.obstruction,
-          )
-        : null;
+    final solar = SolarEngine.forVisit(visit);
     final dateFmt = DateFormat('yyyy-MM-dd HH:mm');
-    final images = await _loadPhotoImages(visit.photos);
+    final images =
+        (await _loadPhotoImages(visit.photos)).where((item) => item.image != null).toList();
 
     doc.addPage(
       pw.MultiPage(
@@ -86,12 +98,12 @@ class PdfExportService {
                     crossAxisAlignment: pw.CrossAxisAlignment.start,
                     children: <pw.Widget>[
                       pw.Text(
-                        'FLATLENS · $reportTitle'.toUpperCase(),
-                        style: pw.TextStyle(fontSize: 9, color: _muted, letterSpacing: 1.2),
+                        'FlatLens, $reportTitle',
+                        style: pw.TextStyle(fontSize: 9, color: _muted),
                       ),
                       pw.SizedBox(height: 6),
                       pw.Text(
-                        visit.title,
+                        _pdfSafe(visit.title),
                         style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold, color: _ink),
                       ),
                       if (visit.address.isNotEmpty || visit.neighborhood.isNotEmpty)
@@ -100,7 +112,7 @@ class PdfExportService {
                           child: pw.Text(
                             <String>[visit.address, visit.neighborhood]
                                 .where((s) => s.isNotEmpty)
-                                .join(' · '),
+                                .join(', '),
                             style: pw.TextStyle(fontSize: 10, color: _muted),
                           ),
                         ),
@@ -118,9 +130,9 @@ class PdfExportService {
                   decoration: pw.BoxDecoration(
                     shape: pw.BoxShape.circle,
                     border: pw.Border.all(
-                      color: scores.weightedTotal >= 75
+                      color: (scores.total ?? 0) >= 75
                           ? _teal
-                          : scores.weightedTotal >= 50
+                          : (scores.total ?? 0) >= 50
                               ? _amber
                               : _terra,
                       width: 4,
@@ -130,7 +142,7 @@ class PdfExportService {
                     mainAxisAlignment: pw.MainAxisAlignment.center,
                     children: <pw.Widget>[
                       pw.Text(
-                        scores.weightedTotal.round().toString(),
+                        scores.total?.round().toString() ?? '—',
                         style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold, color: _ink),
                       ),
                       pw.Text(
@@ -179,25 +191,27 @@ class PdfExportService {
                     crossAxisAlignment: pw.CrossAxisAlignment.start,
                     children: <pw.Widget>[
                       pw.Text(
-                        solarSectionTitle.toUpperCase(),
+                        solarSectionTitle,
                         style: pw.TextStyle(fontSize: 8.5, fontWeight: pw.FontWeight.bold, color: _amber),
                       ),
                       pw.SizedBox(height: 6),
                       if (solar != null) ...<pw.Widget>[
                         pw.Text(
-                          '${solar.cardinalDirection} (${solar.facadeAzimuth.round()}°) · ${visit.obstruction.name.toUpperCase()}',
+                          visit.windows
+                              .map((w) => '${directionLabelFor(SolarEngine.cardinalFromDegrees(w.azimuth))} (${w.azimuth.round()}°)')
+                              .join(', '),
                           style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold, color: _ink),
                         ),
                         pw.SizedBox(height: 4),
                         pw.Text(
                           _pdfSafe(
-                            '$summerLabel: ${solar.summerHours.toStringAsFixed(1)} h ${solar.summerWindow != null ? '(${solar.summerWindow!.formatted})' : ''}',
+                            '$summerLabel: ${Figures.hours(solar.summerHours)} ${solar.summer.ranges.isEmpty ? '' : '(${solar.summer.ranges.map((r) => r.formatted).join(', ')})'}',
                           ),
                           style: pw.TextStyle(fontSize: 9.5, color: _ink),
                         ),
                         pw.Text(
                           _pdfSafe(
-                            '$winterLabel: ${solar.winterHours.toStringAsFixed(1)} h ${solar.winterWindow != null ? '(${solar.winterWindow!.formatted})' : ''}',
+                            '$winterLabel: ${Figures.hours(solar.winterHours)} ${solar.winter.ranges.isEmpty ? '' : '(${solar.winter.ranges.map((r) => r.formatted).join(', ')})'}',
                           ),
                           style: pw.TextStyle(fontSize: 9.5, color: _ink),
                         ),
@@ -219,7 +233,7 @@ class PdfExportService {
                     crossAxisAlignment: pw.CrossAxisAlignment.start,
                     children: <pw.Widget>[
                       pw.Text(
-                        noiseSectionTitle.toUpperCase(),
+                        noiseSectionTitle,
                         style: pw.TextStyle(fontSize: 8.5, fontWeight: pw.FontWeight.bold, color: _teal),
                       ),
                       pw.SizedBox(height: 6),
@@ -252,8 +266,8 @@ class PdfExportService {
           pw.SizedBox(height: 6),
           pw.Table(
             border: pw.TableBorder.all(color: _border, width: 0.6),
-            children: kChecklistKeys.map((key) {
-              final rating = visit.ratingFor(key);
+            children: settings.visibleChecklist.map((item) {
+              final rating = visit.ratingFor(item.key);
               final badgeColor = switch (rating) {
                 CheckRating.good => _teal,
                 CheckRating.fair => _amber,
@@ -264,7 +278,7 @@ class PdfExportService {
                 children: <pw.Widget>[
                   pw.Padding(
                     padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                    child: pw.Text(checklistLabelFor(key), style: pw.TextStyle(fontSize: 9, color: _ink)),
+                    child: pw.Text(_pdfSafe(checklistLabelFor(item)), style: pw.TextStyle(fontSize: 9, color: _ink)),
                   ),
                   pw.Padding(
                     padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 5),
@@ -279,11 +293,45 @@ class PdfExportService {
             }).toList(),
           ),
 
+          for (final list in <(String, List<String>)>[
+            (prosTitle, visit.pros),
+            (consTitle, visit.cons),
+          ])
+            if (list.$2.isNotEmpty) ...<pw.Widget>[
+              pw.SizedBox(height: 14),
+              _sectionTitle(list.$1),
+              pw.SizedBox(height: 4),
+              ...list.$2.map(
+                (text) => pw.Text('– ${_pdfSafe(text)}', style: pw.TextStyle(fontSize: 9.5, color: _ink)),
+              ),
+            ],
+
+          if (visit.allQuestions.any((q) => q.isAnswered)) ...<pw.Widget>[
+            pw.SizedBox(height: 14),
+            _sectionTitle(questionsTitle),
+            pw.SizedBox(height: 4),
+            ...visit.allQuestions.where((q) => q.isAnswered).map(
+                  (q) => pw.Padding(
+                    padding: const pw.EdgeInsets.only(bottom: 5),
+                    child: pw.Column(
+                      crossAxisAlignment: pw.CrossAxisAlignment.start,
+                      children: <pw.Widget>[
+                        pw.Text(
+                          _pdfSafe(questionLabelFor(q)),
+                          style: pw.TextStyle(fontSize: 8.5, color: _muted),
+                        ),
+                        pw.Text(_pdfSafe(q.answer), style: pw.TextStyle(fontSize: 9.5, color: _ink)),
+                      ],
+                    ),
+                  ),
+                ),
+          ],
+
           if (visit.notes.trim().isNotEmpty) ...<pw.Widget>[
             pw.SizedBox(height: 14),
             _sectionTitle(notesLabel),
             pw.SizedBox(height: 4),
-            pw.Text(visit.notes, style: pw.TextStyle(fontSize: 9.5, color: _ink)),
+            pw.Text(_pdfSafe(visit.notes), style: pw.TextStyle(fontSize: 9.5, color: _ink)),
           ],
 
           if (images.isNotEmpty) ...<pw.Widget>[
@@ -303,18 +351,18 @@ class PdfExportService {
                   child: pw.Column(
                     crossAxisAlignment: pw.CrossAxisAlignment.start,
                     children: <pw.Widget>[
-                      pw.Image(item.image, width: 255, height: 155, fit: pw.BoxFit.cover),
+                      pw.Image(item.image!, width: 255, height: 155, fit: pw.BoxFit.cover),
                       pw.Padding(
                         padding: const pw.EdgeInsets.all(6),
                         child: pw.Column(
                           crossAxisAlignment: pw.CrossAxisAlignment.start,
                           children: <pw.Widget>[
                             pw.Text(
-                              '${photoTagLabelFor(item.photo.tag)} · ${dateFmt.format(item.photo.capturedAt)}',
+                              '${photoTagLabelFor(item.photo.tag)}, ${dateFmt.format(item.photo.capturedAt)}',
                               style: pw.TextStyle(fontSize: 7.5, fontWeight: pw.FontWeight.bold, color: _muted),
                             ),
                             if (item.photo.note.isNotEmpty)
-                              pw.Text(item.photo.note, style: pw.TextStyle(fontSize: 8.5, color: _ink)),
+                              pw.Text(_pdfSafe(item.photo.note), style: pw.TextStyle(fontSize: 8.5, color: _ink)),
                           ],
                         ),
                       ),
@@ -337,9 +385,10 @@ class PdfExportService {
     required String title,
     required String subtitle,
     required String noDefectsLabel,
+    required String photoMissingLabel,
     required String Function(PhotoTag tag) photoTagLabelFor,
   }) async {
-    final doc = pw.Document();
+    final doc = await _newDocument();
     final dateFmt = DateFormat('yyyy-MM-dd HH:mm:ss');
     final handoverPhotos = visit.photos
         .where((p) => p.tag == PhotoTag.defect || p.tag == PhotoTag.utility)
@@ -362,16 +411,16 @@ class PdfExportService {
               crossAxisAlignment: pw.CrossAxisAlignment.start,
               children: <pw.Widget>[
                 pw.Text(
-                  title.toUpperCase(),
+                  title,
                   style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold, color: _terra),
                 ),
                 pw.SizedBox(height: 4),
                 pw.Text(
-                  visit.title,
+                  _pdfSafe(visit.title),
                   style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold, color: _ink),
                 ),
                 if (visit.address.isNotEmpty)
-                  pw.Text(visit.address, style: pw.TextStyle(fontSize: 10, color: _muted)),
+                  pw.Text(_pdfSafe(visit.address), style: pw.TextStyle(fontSize: 10, color: _muted)),
                 pw.SizedBox(height: 4),
                 pw.Text(subtitle, style: pw.TextStyle(fontSize: 8.5, color: _muted)),
               ],
@@ -392,14 +441,25 @@ class PdfExportService {
                 child: pw.Row(
                   crossAxisAlignment: pw.CrossAxisAlignment.start,
                   children: <pw.Widget>[
-                    pw.Image(item.image, width: 220, height: 150, fit: pw.BoxFit.cover),
+                    item.image == null
+                        ? pw.Container(
+                            width: 220,
+                            height: 60,
+                            alignment: pw.Alignment.center,
+                            color: _paper,
+                            child: pw.Text(
+                              photoMissingLabel,
+                              style: pw.TextStyle(fontSize: 9, color: _muted),
+                            ),
+                          )
+                        : pw.Image(item.image!, width: 220, height: 150, fit: pw.BoxFit.contain),
                     pw.SizedBox(width: 14),
                     pw.Expanded(
                       child: pw.Column(
                         crossAxisAlignment: pw.CrossAxisAlignment.start,
                         children: <pw.Widget>[
                           pw.Text(
-                            photoTagLabelFor(item.photo.tag).toUpperCase(),
+                            photoTagLabelFor(item.photo.tag),
                             style: pw.TextStyle(
                               fontSize: 9,
                               fontWeight: pw.FontWeight.bold,
@@ -413,7 +473,7 @@ class PdfExportService {
                           ),
                           pw.SizedBox(height: 8),
                           pw.Text(
-                            item.photo.note.isNotEmpty ? item.photo.note : '—',
+                            item.photo.note.isNotEmpty ? _pdfSafe(item.photo.note) : '—',
                             style: pw.TextStyle(fontSize: 10, color: _ink),
                           ),
                         ],
@@ -450,8 +510,8 @@ class PdfExportService {
         border: pw.Border(bottom: pw.BorderSide(color: _border, width: 1)),
       ),
       child: pw.Text(
-        text.toUpperCase(),
-        style: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold, color: _muted, letterSpacing: 1.0),
+        text,
+        style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold, color: _ink),
       ),
     );
   }
@@ -480,20 +540,20 @@ class PdfExportService {
     );
   }
 
-  static Future<List<({VisitPhoto photo, pw.MemoryImage image})>> _loadPhotoImages(
+  /// Keeps unreadable photos with a null image, so that the handover record can
+  /// say one is missing instead of claiming there was no defect.
+  static Future<List<({VisitPhoto photo, pw.MemoryImage? image})>> _loadPhotoImages(
     List<VisitPhoto> photos,
   ) async {
-    final result = <({VisitPhoto photo, pw.MemoryImage image})>[];
+    final result = <({VisitPhoto photo, pw.MemoryImage? image})>[];
     for (final photo in photos) {
+      pw.MemoryImage? image;
       try {
-        final file = File(photo.filePath);
-        if (await file.exists()) {
-          final bytes = await file.readAsBytes();
-          result.add((photo: photo, image: pw.MemoryImage(bytes)));
-        }
+        image = pw.MemoryImage(await File(photo.filePath).readAsBytes());
       } catch (_) {
-        // Skip unreadable photos cleanly.
+        image = null;
       }
+      result.add((photo: photo, image: image));
     }
     return result;
   }

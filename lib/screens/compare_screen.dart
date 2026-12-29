@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/l10n_helpers.dart';
+import '../core/number_input.dart';
 import '../core/scoring_engine.dart';
 import '../core/solar_engine.dart';
 import '../l10n/app_localizations.dart';
@@ -7,7 +9,9 @@ import '../models/app_settings.dart';
 import '../models/visit.dart';
 import '../state/app_controller.dart';
 import '../theme/app_theme.dart';
+import '../widgets/common.dart';
 import '../widgets/radar_chart_painter.dart';
+import '../widgets/sun_strip.dart';
 
 class CompareScreen extends StatefulWidget {
   const CompareScreen({
@@ -28,9 +32,16 @@ class _CompareScreenState extends State<CompareScreen> {
     final validIds = visits.map((v) => v.id).toSet();
     _selectedIds.removeWhere((id) => !validIds.contains(id));
     if (_selectedIds.isEmpty && visits.isNotEmpty) {
-      for (final v in visits.take(3)) {
-        _selectedIds.add(v.id);
-      }
+      // Start with the best three that are still in the running.
+      final settings = widget.controller.settings;
+      final candidates = visits.where((v) => v.status != VisitStatus.discarded).toList()
+        ..sort(
+          (a, b) => ScoringEngine.compare(
+            ScoringEngine.evaluate(a, settings),
+            ScoringEngine.evaluate(b, settings),
+          ),
+        );
+      _selectedIds.addAll((candidates.isEmpty ? visits : candidates).take(3).map((v) => v.id));
     }
   }
 
@@ -39,9 +50,9 @@ class _CompareScreenState extends State<CompareScreen> {
     final l10n = AppLocalizations.of(context)!;
     final muted = FlatLensColors.mutedOf(context);
     final palette = <Color>[
-      FlatLensColors.tealOf(context),
-      FlatLensColors.amberOf(context),
-      FlatLensColors.terraOf(context),
+      FlatLensColors.primaryOf(context),
+      FlatLensColors.sunTextOf(context),
+      FlatLensColors.badOf(context),
     ];
 
     return AnimatedBuilder(
@@ -60,7 +71,7 @@ class _CompareScreenState extends State<CompareScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    Icon(Icons.radar_rounded, size: 54, color: muted),
+                    Icon(Icons.balance_rounded, size: 54, color: muted),
                     const SizedBox(height: 14),
                     Text(
                       l10n.compareEmpty,
@@ -84,7 +95,7 @@ class _CompareScreenState extends State<CompareScreen> {
         final ranked = selected
             .map((v) => (visit: v, scores: ScoringEngine.evaluate(v, settings)))
             .toList()
-          ..sort((a, b) => b.scores.weightedTotal.compareTo(a.scores.weightedTotal));
+          ..sort((a, b) => ScoringEngine.compare(a.scores, b.scores));
 
         final series = <RadarSeries>[];
         for (int i = 0; i < ranked.length; i++) {
@@ -102,10 +113,7 @@ class _CompareScreenState extends State<CompareScreen> {
           body: ListView(
             padding: const EdgeInsets.fromLTRB(16, 6, 16, 36),
             children: <Widget>[
-              Text(
-                l10n.selectUpToThree.toUpperCase(),
-                style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, letterSpacing: 1.0, color: muted),
-              ),
+              Text(l10n.selectUpToThree, style: TextStyle(fontSize: 14.5, color: muted)),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
@@ -120,6 +128,8 @@ class _CompareScreenState extends State<CompareScreen> {
                         if (on) {
                           if (_selectedIds.length < 3) {
                             _selectedIds.add(v.id);
+                          } else {
+                            showMessage(context, l10n.compareLimit);
                           }
                         } else if (_selectedIds.length > 1) {
                           _selectedIds.remove(v.id);
@@ -165,9 +175,11 @@ class _CompareScreenState extends State<CompareScreen> {
                                 decoration: BoxDecoration(color: color, shape: BoxShape.circle),
                               ),
                               const SizedBox(width: 5),
-                              Text(
-                                '${entry.visit.title} (${entry.scores.weightedTotal.round()})',
-                                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                              Flexible(
+                                child: Text(
+                                  entry.visit.title,
+                                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                                ),
                               ),
                             ],
                           );
@@ -191,12 +203,14 @@ class _CompareScreenState extends State<CompareScreen> {
                         backgroundColor: color.withValues(alpha: 0.16),
                         child: Text(
                           '#${i + 1}',
-                          style: TextStyle(fontWeight: FontWeight.w800, color: color, fontSize: 13),
+                          style: TextStyle(fontWeight: FontWeight.w800, color: color, fontSize: 15),
                         ),
                       ),
                       title: Text(entry.visit.title, style: const TextStyle(fontWeight: FontWeight.w800)),
                       subtitle: Text(
-                        '${settings.formatMoney(entry.visit.realMonthlyCost)}${l10n.perMonthShort} · ${entry.visit.closedWindowAvgDb != null ? '${entry.visit.closedWindowAvgDb!.round()} dB' : '—'}',
+                        entry.scores.isProvisional
+                            ? '${l10n.provisionalScore}. ${l10n.measuredCount('${entry.scores.measuredCount}')}'
+                            : '${settings.formatMoney(entry.visit.realMonthlyCost)}${l10n.perMonthShort}',
                         style: const TextStyle(fontFeatures: AppTheme.tabularFeatures),
                       ),
                       trailing: Column(
@@ -204,13 +218,13 @@ class _CompareScreenState extends State<CompareScreen> {
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: <Widget>[
                           Text(
-                            entry.scores.weightedTotal.round().toString(),
+                            entry.scores.total?.round().toString() ?? '—',
                             style: AppTheme.metricStyle(context, fontSize: 22, color: color),
                           ),
-                          if (i == 0)
+                          if (i == 0 && ranked.length > 1 && !entry.scores.isProvisional)
                             Text(
                               l10n.winnerBadge,
-                              style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: color, letterSpacing: 0.8),
+                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: color),
                             ),
                         ],
                       ),
@@ -222,10 +236,10 @@ class _CompareScreenState extends State<CompareScreen> {
 
               // Live Priority Sliders
               Text(
-                l10n.prioritiesTitle.toUpperCase(),
-                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.0, color: muted),
+                l10n.prioritiesTitle,
+                style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
               ),
-              Text(l10n.prioritiesSubtitle, style: TextStyle(fontSize: 12, color: muted)),
+              Text(l10n.prioritiesSubtitle, style: TextStyle(fontSize: 14.5, color: muted)),
               const SizedBox(height: 8),
               Card(
                 child: Padding(
@@ -265,8 +279,8 @@ class _CompareScreenState extends State<CompareScreen> {
 
               // Side-by-Side Specs Table
               Text(
-                l10n.comparisonTableTitle.toUpperCase(),
-                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.0, color: muted),
+                l10n.comparisonTableTitle,
+                style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 8),
               Card(
@@ -285,9 +299,9 @@ class _CompareScreenState extends State<CompareScreen> {
                               padding: const EdgeInsets.only(bottom: 8, left: 4),
                               child: Text(
                                 e.visit.title,
-                                maxLines: 1,
+                                maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800),
+                                style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
                               ),
                             ),
                           ),
@@ -305,16 +319,28 @@ class _CompareScreenState extends State<CompareScreen> {
                         l10n.areaLabel,
                         ranked.map((e) => e.visit.areaSqm > 0 ? settings.formatArea(e.visit.areaSqm) : '—').toList(),
                       ),
+                      TableRow(
+                        children: <Widget>[
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 7),
+                            child: Text(l10n.todaySun, style: const TextStyle(fontSize: 13.5)),
+                          ),
+                          ...ranked.map((e) {
+                            final solar = SolarEngine.forVisit(e.visit);
+                            return Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+                              child: solar == null ? const Text('—') : SunStrip(day: solar.today),
+                            );
+                          }),
+                        ],
+                      ),
                       _specRow(
                         l10n.winterSun,
                         ranked.map((e) {
-                          if (e.visit.facadeAzimuth == null) return '—';
-                          final s = SolarEngine.analyze(
-                            latitude: e.visit.latitude,
-                            facadeAzimuth: e.visit.facadeAzimuth!,
-                            obstruction: e.visit.obstruction,
-                          );
-                          return '${s.winterHours.toStringAsFixed(1)} h (${s.cardinalDirection})';
+                          final solar = SolarEngine.forVisit(e.visit);
+                          if (solar == null) return '—';
+                          final directions = solar.directions.map(l10n.direction).join(', ');
+                          return '${Figures.hours(solar.winterHours)} ($directions)';
                         }).toList(),
                       ),
                       _specRow(
@@ -323,7 +349,13 @@ class _CompareScreenState extends State<CompareScreen> {
                       ),
                       _specRow(
                         l10n.commuteLabel,
-                        ranked.map((e) => '${e.visit.commuteMinutes} min').toList(),
+                        ranked
+                            .map((e) => e.visit.commuteMinutes > 0 ? '${e.visit.commuteMinutes} min' : '—')
+                            .toList(),
+                      ),
+                      _specRow(
+                        l10n.statusLabel,
+                        ranked.map((e) => l10n.statusLabelFor(e.visit.status)).toList(),
                       ),
                     ],
                   ),
@@ -341,14 +373,14 @@ class _CompareScreenState extends State<CompareScreen> {
       children: <Widget>[
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 7),
-          child: Text(label, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600)),
+          child: Text(label, style: const TextStyle(fontSize: 13.5)),
         ),
         ...values.map(
           (v) => Padding(
             padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 4),
             child: Text(
               v,
-              style: const TextStyle(fontSize: 11.5, fontFeatures: AppTheme.tabularFeatures),
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, fontFeatures: AppTheme.tabularFeatures),
             ),
           ),
         ),
@@ -377,8 +409,8 @@ class _WeightSlider extends StatelessWidget {
     return Row(
       children: <Widget>[
         SizedBox(
-          width: 82,
-          child: Text(label, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+          width: 88,
+          child: Text(label, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500)),
         ),
         Expanded(
           child: Slider(
@@ -394,7 +426,7 @@ class _WeightSlider extends StatelessWidget {
           child: Text(
             value.round().toString(),
             textAlign: TextAlign.right,
-            style: AppTheme.metricStyle(context, fontSize: 13),
+            style: AppTheme.metricStyle(context, fontSize: 15),
           ),
         ),
       ],
